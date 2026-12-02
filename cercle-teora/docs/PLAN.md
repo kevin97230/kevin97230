@@ -1,4 +1,4 @@
-# Plan technique — Cercle TEORA v1 (le noyau)
+# Plan technique — Tulu-Sonmèy v1 (le noyau)
 
 ## 1. Architecture
 
@@ -48,7 +48,7 @@ Des tests SQL ont été joués sur Postgres 16. Ils vérifient :
 | `access_periods` | Historique des accès. `source = manuel / stripe` et `external_ref` sont prêts pour Stripe |
 | `billing_customers` | Correspondance avec le client Stripe (non utilisée en v1) |
 | `device_sessions` | Appareils autorisés (2 au maximum), liés à la session Auth |
-| `themes` | Thèmes de la Bibliothèque |
+| `themes` | Thèmes de la Bibliothèque, dont les repères de la méthode avec leur description |
 | `audio_assets` | Fichiers audio (chemin privé, durée) |
 | `audio_renditions` | Versions par membre, pour le futur filigrane |
 | `contents` | Poésies, méditations, rituels, astuces (texte et audio facultatif) |
@@ -73,6 +73,7 @@ Le stockage se fait dans deux espaces :
 - Matin : poésie, question et journal, « J’ai pratiqué »
 - Soir : rituel audio, « J’ai fermé ma journée », la veillée, mode sombre
 - Bibliothèque, filtrable par thème et par type, puis le détail d’un contenu avec le lecteur
+- La méthode Makuku Matato : les cinq repères et leur description
 - L’Écoute : fil privé, texte ou vocal
 - Le Cercle : séances, publications, témoignages, réactions, commentaires
 - Pratique : calendrier doux
@@ -85,8 +86,8 @@ Le stockage se fait dans deux espaces :
 **Guide**
 - Accueil : messages à lire, témoignages à modérer, jours programmés, veillée
 - Programme : 6 semaines, un jour à la fois
-- Contenus : liste et formulaire (texte, thème, envoi d’audio)
-- Membres : liste et invitation, puis la fiche d’un membre (accès, pratique, appareils, écoutes)
+- Contenus : liste et formulaire (texte, thème, envoi d’audio), plus Thèmes et méthode (descriptions des repères)
+- Membres : liste, invitation et comptes à supprimer (3 ans), puis la fiche d’un membre (accès, pratique, appareils, écoutes)
 - Écoute : fils triés par messages non lus, puis le fil d’un membre (réponse écrite ou vocale)
 - Cercle : publier, annoncer une séance, modérer
 
@@ -100,10 +101,13 @@ Le stockage se fait dans deux espaces :
 | Écoute assistée par IA | Fonction serveur lisant `ecoute_messages` côté guide uniquement, jamais côté membre |
 | Lives intégrés | `posts.kind = 'seance_live'` existe déjà ; seul le lien externe est à remplacer |
 
-## 6. Questions ouvertes
+## 6. Décisions prises
 
-1. **Termes de marque** (Mwelo Ntangu, Mwelo mu Ntima, Mwelo Laka, Mwelo Mbunzu, Sambila) : ils sont centralisés dans `src/config.ts`. Où faut-il les faire apparaître, par exemple comme noms de thèmes ou d’étapes du rituel du soir ? Ce choix revient au guide.
-2. **Nom définitif** de l’appli (`app.config.json`).
-3. **Durée de conservation** des données après la fin de l’accès (par exemple 3 ans sans connexion).
-4. **Domaine** et adresse d’envoi des emails.
-5. Le guide doit-il lui aussi être limité à 2 appareils ? Ce n’est pas le cas actuellement.
+1. **Termes de marque.** Mwelo Ntangu, Mwelo mu Ntima, Mwelo Laka, Mwelo Mbunzu et Sambila sont des thèmes de la Bibliothèque (`themes.is_method = true`). Ils sont présentés sur la page « La méthode Makuku Matato ». Le guide rédige leur description depuis son espace : aucun sens n’a été inventé.
+2. **Nom de l’appli** : Tulu-Sonmèy (`app.config.json`).
+3. **Conservation** : 3 ans après la fin de l’accès, sans reconnexion. La fonction `guide_members_to_purge()` liste les comptes concernés. La fonction `purge-member` les supprime après confirmation du guide.
+4. **Appareils du guide** : illimités. La limite de 2 s’applique aux membres uniquement.
+
+## 7. Question encore ouverte
+
+- **Domaine** et adresse d’envoi des emails (SMTP).

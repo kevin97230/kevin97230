@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import appConfig from './app.config.json'
 
-// Nom provisoire de l'appli : à changer UNIQUEMENT dans app.config.json
+// Nom de l'appli : à changer UNIQUEMENT dans app.config.json
 const APP_NAME = appConfig.appName
 
 export default defineConfig({

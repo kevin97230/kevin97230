@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { formatDuration } from '../lib/dates'
@@ -12,7 +12,9 @@ export default function Bibliotheque() {
   const { t } = useAuth()
   const [items, setItems] = useState<Content[] | null>(null)
   const [themes, setThemes] = useState<{ id: string; name: string }[]>([])
-  const [theme, setTheme] = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const theme = params.get('theme')
+  const setTheme = (id: string | null) => setParams(id ? { theme: id } : {}, { replace: true })
   const [kind, setKind] = useState<ContentKind | null>(null)
 
   useEffect(() => {
@@ -30,6 +32,7 @@ export default function Bibliotheque() {
 
   return (
     <Page title={t('biblio.title')}>
+      <Link to="/methode" className="-mt-3 block text-sm text-eau-700 underline dark:text-eau-200">{t('methode.link')}</Link>
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
         <button className={chip(!theme)} onClick={() => setTheme(null)}>{t('biblio.all')}</button>
         {themes.map((th) => <button key={th.id} className={chip(theme === th.id)} onClick={() => setTheme(th.id)}>{th.name}</button>)}

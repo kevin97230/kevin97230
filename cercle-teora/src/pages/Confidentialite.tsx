@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { APP_NAME, CENTRE_NAME } from '../config'
+import { APP_NAME, CENTRE_NAME, RETENTION_YEARS } from '../config'
 
 /**
  * Politique de confidentialité — BROUILLON à faire relire.
@@ -32,7 +32,7 @@ export default function Confidentialite() {
         <p>Aucune donnée n’est vendue ni utilisée à des fins publicitaires. Aucun outil de mesure d’audience n’est utilisé.</p>
 
         <h2 className="pt-2 text-2xl">Combien de temps</h2>
-        <p>Tant que ton compte existe. À la fin de ton accès, ton compte est conservé pour que tu retrouves ton journal ; tu peux le supprimer à tout moment. [Durée de conservation après la fin de l’accès, à définir : par exemple 3 ans sans connexion.]</p>
+        <p>Tant que ton compte existe. À la fin de ton accès, ton compte est conservé pour que tu retrouves ton journal ; tu peux le supprimer à tout moment. Si ton accès est terminé depuis plus de {RETENTION_YEARS} ans et que tu ne t’es pas reconnecté·e pendant {RETENTION_YEARS} ans, ton compte et toutes tes données (journal, vocaux, messages) sont supprimés définitivement.</p>
 
         <h2 className="pt-2 text-2xl">Tes droits</h2>
         <p>Depuis « Mon espace », tu peux <strong>télécharger toutes tes données</strong> et <strong>supprimer ton compte</strong> (suppression définitive du journal, des vocaux et des messages). Tu peux aussi exercer tes droits d’accès, de rectification et d’opposition en écrivant à [email du Centre], et saisir la CNIL (cnil.fr).</p>

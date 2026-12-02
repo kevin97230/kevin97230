@@ -17,6 +17,8 @@ import Cercle from './pages/Cercle'
 import Pratique from './pages/Pratique'
 import Moi from './pages/Moi'
 import Journal from './pages/Journal'
+import Methode from './pages/Methode'
+import GuideThemes from './pages/guide/GuideThemes'
 import Crise from './pages/Crise'
 import Confidentialite from './pages/Confidentialite'
 import GuideHome from './pages/guide/GuideHome'
@@ -90,6 +92,7 @@ export default function App() {
         <Route path="/cercle" element={<Cercle />} />
         <Route path="/pratique" element={<Pratique />} />
         <Route path="/journal" element={<Journal />} />
+        <Route path="/methode" element={<Methode />} />
         <Route path="/moi" element={<Moi />} />
       </Route>
       <Route element={<Guard guide><Layout guide /></Guard>}>
@@ -97,6 +100,7 @@ export default function App() {
         <Route path="/guide/programme" element={<GuideProgramme />} />
         <Route path="/guide/contenus" element={<GuideContenus />} />
         <Route path="/guide/contenus/:id" element={<GuideContenu />} />
+        <Route path="/guide/themes" element={<GuideThemes />} />
         <Route path="/guide/membres" element={<GuideMembres />} />
         <Route path="/guide/membres/:id" element={<GuideMembre />} />
         <Route path="/guide/ecoute" element={<GuideEcoute />} />

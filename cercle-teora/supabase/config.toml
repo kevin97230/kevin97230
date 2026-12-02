@@ -50,3 +50,5 @@ verify_jwt = true
 verify_jwt = true
 [functions.delete-account]
 verify_jwt = true
+[functions.purge-member]
+verify_jwt = true

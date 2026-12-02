@@ -120,6 +120,7 @@ export default function Moi() {
 
       <section className="flex flex-col gap-3">
         <Link to="/journal" className="btn-ghost">{t('moi.journal')}</Link>
+        <Link to="/methode" className="btn-ghost">{t('methode.title')}</Link>
         <Link to="/crise" className="btn-ghost">{t('moi.crisis')}</Link>
         <Link to="/confidentialite" className="btn-ghost">{t('moi.privacy')}</Link>
         <button className="btn-ghost" onClick={exportData} disabled={busy === 'export'}>⇩ {t('moi.export')}</button>

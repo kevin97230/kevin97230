@@ -198,6 +198,16 @@ export const fr = {
   'crise.call': 'Appeler le',
   'crise.guide': 'Le guide du cercle ne répond pas en temps réel et ne remplace pas les secours.',
 
+  // La méthode
+  'methode.title': 'La méthode Makuku Matato',
+  'methode.link': 'Découvrir la méthode Makuku Matato →',
+  'methode.intro': {
+    tu: 'L’accompagnement du Centre TEORA s’appuie sur la méthode Makuku Matato, inspirée de cadres spirituels africains. Voici ses repères : chacun ouvre aussi un thème de la Bibliothèque.',
+    vous: 'L’accompagnement du Centre TEORA s’appuie sur la méthode Makuku Matato, inspirée de cadres spirituels africains. Voici ses repères : chacun ouvre aussi un thème de la Bibliothèque.',
+  },
+  'methode.soon': 'Le guide présentera bientôt ce repère.',
+  'methode.explore': 'Écouter et lire dans la Bibliothèque',
+
   // Journal
   'journal.private': { tu: '🔒 Privé — toi seul·e le lis', vous: '🔒 Privé — vous seul·e le lisez' },
   'journal.empty': { tu: 'Ton journal attend sa première page.', vous: 'Votre journal attend sa première page.' },

@@ -1,9 +1,9 @@
-# Le Cercle — Centre TEORA
+# Tulu-Sonmèy — Centre TEORA
 
 L’appli privée du Centre TEORA : **le matin j’ouvre, le soir je ferme.**
 C’est une web-app installable sur l’écran d’accueil du téléphone, sans passer par l’App Store, et accessible uniquement sur invitation.
 
-> « Le Cercle » est un **nom provisoire**. Pour le changer, modifie seulement le fichier `app.config.json`.
+> Le nom de l’appli, **Tulu-Sonmèy**, est défini à un seul endroit : le fichier `app.config.json`.
 
 Ce guide est écrit pour une personne qui n’est pas développeuse. Suis les étapes dans l’ordre. Compte environ 1 h 30 la première fois.
 
@@ -54,6 +54,7 @@ Ce guide est écrit pour une personne qui n’est pas développeuse. Suis les é
    npx supabase functions deploy notify
    npx supabase functions deploy export-data
    npx supabase functions deploy delete-account
+   npx supabase functions deploy purge-member
    ```
 4. Dans le tableau de bord Supabase, va dans **Authentication** :
    - **Sign In / Providers → Email** :
@@ -179,11 +180,26 @@ Le jour venu, à minuit (heure de Martinique), les membres trouvent la poésie d
 
 Pour un **rituel du soir** ou une **méditation**, procède de la même façon avec le type *Rituel du soir* ou *Méditation*, et ajoute le fichier audio.
 
+### Présenter la méthode Makuku Matato
+
+Les cinq repères (Mwelo Ntangu, Mwelo mu Ntima, Mwelo Laka, Mwelo Mbunzu, Sambila) sont déjà créés comme thèmes de la Bibliothèque.
+
+1. Va dans **Espace du guide → Contenus → Thèmes et méthode Makuku Matato**.
+2. Pour chaque repère, rédige une courte description, puis touche **Enregistrer**.
+
+Les membres la lisent sur la page **La méthode Makuku Matato**, accessible depuis la Bibliothèque et depuis Mon espace. Chaque repère y ouvre ses contenus dans la Bibliothèque. Quand tu crées un contenu, choisis le repère dans le champ **Thème**.
+
+### Conservation des données (3 ans)
+
+Les données d’un membre sont conservées 3 ans si son accès est terminé depuis plus de 3 ans **et** s’il ne s’est pas reconnecté pendant ce temps. Ensuite, elles sont supprimées définitivement.
+
+Les comptes concernés apparaissent en haut de **Espace du guide → Membres**, dans un encadré « À supprimer ». Le bouton **Supprimer** efface le compte, le journal, les vocaux et les messages. Rien n’est supprimé sans ta confirmation.
+
 ## 9. Avant l’ouverture : la check-list
 
 - [ ] **Vérifier les numéros d’urgence** (15, 112, 3114) depuis la Martinique, puis passer `verified: true` dans `src/config.ts`.
 - [ ] Compléter la **politique de confidentialité** : les passages entre [crochets] dans `src/pages/Confidentialite.tsx`. La faire relire.
-- [ ] Choisir le **nom définitif** de l’appli dans `app.config.json`.
+- [ ] Rédiger la description des cinq repères de la méthode (voir plus haut).
 - [ ] Vérifier que la région Supabase est bien **Paris (eu-west-3)**.
 - [ ] Désactiver les inscriptions libres dans Supabase (étape 2.4).
 - [ ] Brancher le SMTP (étape 3) et envoyer une invitation test.
@@ -207,7 +223,7 @@ Arborescence :
 
 ```
 cercle-teora/
-├── app.config.json          ← nom provisoire de l'appli (un seul endroit)
+├── app.config.json          ← nom de l'appli, Tulu-Sonmèy (un seul endroit)
 ├── src/
 │   ├── config.ts            ← fuseau, termes de marque, numéros d'urgence
 │   ├── i18n/fr.ts           ← tous les textes (tutoiement / vouvoiement)
@@ -217,7 +233,7 @@ cercle-teora/
 │   └── pages/               ← écrans membres + pages/guide/
 ├── supabase/
 │   ├── migrations/          ← schéma, RLS, stockage
-│   ├── functions/           ← audio-url, invite-member, notify, export-data, delete-account
+│   ├── functions/           ← audio-url, invite-member, notify, export-data, delete-account, purge-member
 │   └── templates/           ← emails (invitation, code)
 ├── scripts/                 ← seed (démo), lien-connexion
 └── docs/                    ← plan technique, tests mobiles

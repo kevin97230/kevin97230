@@ -1,6 +1,6 @@
 import appConfig from '../app.config.json'
 
-/** Nom provisoire de l'appli — se change uniquement dans app.config.json */
+/** Nom de l'appli — se change uniquement dans app.config.json */
 export const APP_NAME = appConfig.appName
 
 export const CENTRE_NAME = 'Centre TEORA'
@@ -24,6 +24,9 @@ export const EVENING_END_HOUR = 5
 
 /** L'Écoute : durée maximale d'un message vocal (secondes) */
 export const VOICE_MAX_SECONDS = 180
+
+/** Conservation des données après la fin de l'accès (années sans connexion) */
+export const RETENTION_YEARS = 3
 
 /** Version de la politique de confidentialité acceptée à l'inscription */
 export const CONSENT_VERSION = '2026-12-v1'

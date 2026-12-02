@@ -71,6 +71,8 @@ export interface Post {
   published_at: string | null
 }
 
+export interface Theme { id: string; name: string; description: string; is_method: boolean; position: number }
+
 export const ACCESS_LABEL: Record<AccessType, string> = {
   cycle_3_mois: 'Cycle de 3 mois',
   abonnement: 'Abonnement',

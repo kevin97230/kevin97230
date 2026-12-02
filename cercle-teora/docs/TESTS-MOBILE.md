@@ -14,7 +14,7 @@ Utilise un compte membre de test : `npm run seed` en crée deux.
 | # | Action | Résultat attendu | iPhone | Android |
 |---|---|---|:-:|:-:|
 | 1.1 | Ouvrir le lien de l’appli dans Safari (iPhone) ou Chrome (Android) | La page de connexion s’affiche, en vert d’eau | ☐ | ☐ |
-| 1.2 | iPhone : **Partager → Sur l’écran d’accueil**. Android : **⋮ → Installer l’application** | L’icône (cercle ouvert sur fond vert d’eau) apparaît avec le nom provisoire | ☐ | ☐ |
+| 1.2 | iPhone : **Partager → Sur l’écran d’accueil**. Android : **⋮ → Installer l’application** | L’icône (cercle ouvert sur fond vert d’eau) apparaît avec le nom « Tulu-Sonmèy » | ☐ | ☐ |
 | 1.3 | Ouvrir l’appli depuis l’icône | Elle s’ouvre en plein écran, sans barre d’adresse | ☐ | ☐ |
 | 1.4 | Dans l’appli installée : saisir l’email, puis le **code à 6 chiffres** reçu par email | Connexion réussie. Sur iPhone, le lien de l’email s’ouvre dans Safari et non dans l’appli : c’est normal, d’où le code | ☐ | ☐ |
 | 1.5 | Première connexion | L’écran de consentement s’affiche (2 cases à cocher), puis le Matin | ☐ | ☐ |
@@ -83,3 +83,11 @@ Il faut 3 appareils ou navigateurs, notés A, B et C (par exemple iPhone, Androi
 ---
 
 Note toute anomalie avec le modèle du téléphone, la version du système et une capture d’écran.
+
+## 7. Méthode et conservation
+
+| # | Action | Résultat attendu | iPhone | Android |
+|---|---|---|:-:|:-:|
+| 7.1 | Bibliothèque → « Découvrir la méthode Makuku Matato » | Les 5 repères s’affichent, écrits exactement : Mwelo Ntangu, Mwelo mu Ntima, Mwelo Laka, Mwelo Mbunzu, Sambila | ☐ | ☐ |
+| 7.2 | Guide : rédiger la description d’un repère | Elle apparaît sur la page de la méthode | ☐ | ☐ |
+| 7.3 | Toucher « Écouter et lire dans la Bibliothèque » sous un repère | La Bibliothèque s’ouvre filtrée sur ce thème | ☐ | ☐ |

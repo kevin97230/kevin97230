@@ -17,6 +17,7 @@ export default function GuideContenus() {
   return (
     <Page title="Contenus">
       <Link to="/guide/contenus/nouveau" className="btn-primary w-full">＋ Nouveau contenu</Link>
+      <Link to="/guide/themes" className="btn-ghost w-full">Thèmes et méthode Makuku Matato</Link>
       <ul className="space-y-2">
         {items.map((c) => (
           <li key={c.id}>
