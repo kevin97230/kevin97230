@@ -1,0 +1,54 @@
+# Configuration pour le développement local avec la CLI Supabase.
+# Sur le projet en ligne, les mêmes réglages se font dans le tableau de bord
+# (voir README, étape 2).
+project_id = "cercle-teora"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[storage]
+enabled = true
+file_size_limit = "300MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+# Accès uniquement sur invitation : aucune inscription libre
+enable_signup = false
+enable_refresh_token_rotation = true
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 3600
+
+[auth.email.template.invite]
+subject = "Ton invitation au cercle du Centre TEORA"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "Ton code pour entrer dans le cercle"
+content_path = "./supabase/templates/magic_link.html"
+
+[functions.audio-url]
+verify_jwt = true
+[functions.invite-member]
+verify_jwt = true
+[functions.notify]
+verify_jwt = true
+[functions.export-data]
+verify_jwt = true
+[functions.delete-account]
+verify_jwt = true
+[functions.purge-member]
+verify_jwt = true

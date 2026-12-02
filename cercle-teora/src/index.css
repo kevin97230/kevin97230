@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+@layer base {
+  html, body { @apply bg-[#f6fbf9] text-[#24332f] antialiased; -webkit-tap-highlight-color: transparent; }
+  html.dark body { @apply bg-nuit-950 text-eau-50; }
+  body { font-family: Inter, system-ui, sans-serif; overscroll-behavior-y: none; }
+  h1, h2, h3 { @apply font-poesie font-medium tracking-tight; }
+}
+
+@layer components {
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full bg-eau-500 px-5 py-3 text-[15px] font-medium text-white shadow-sm transition active:scale-[.98] disabled:opacity-50 dark:bg-eau-600; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border border-eau-200 px-5 py-3 text-[15px] text-eau-800 transition active:scale-[.98] disabled:opacity-50 dark:border-eau-800 dark:text-eau-100; }
+  .btn-soft { @apply inline-flex items-center justify-center gap-2 rounded-full bg-eau-100 px-4 py-2 text-sm text-eau-800 transition active:scale-[.98] disabled:opacity-50 dark:bg-nuit-800 dark:text-eau-100; }
+  .card { @apply rounded-3xl bg-white/80 p-5 shadow-[0_1px_2px_rgba(30,60,50,.04),0_8px_30px_rgba(30,60,50,.05)] dark:bg-nuit-900 dark:shadow-none; }
+  .input { @apply w-full rounded-2xl border border-eau-200 bg-white px-4 py-3 text-[16px] outline-none transition placeholder:text-eau-700/40 focus:border-eau-400 focus:ring-2 focus:ring-eau-200 dark:border-eau-900 dark:bg-nuit-900 dark:placeholder:text-eau-100/30 dark:focus:ring-eau-900; }
+  .label { @apply mb-1 block text-sm text-eau-800 dark:text-eau-100/80; }
+  .eyebrow { @apply text-xs uppercase tracking-[.18em] text-eau-600 dark:text-eau-300/80; }
+  .poem { @apply whitespace-pre-line font-poesie text-[21px] leading-[1.65]; }
+  .no-select { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
