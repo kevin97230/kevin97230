@@ -1,0 +1,46 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
+import { addDays, todayISO } from '../../lib/dates'
+import { CRISIS } from '../../config'
+import { Page } from '../../components/ui'
+
+export default function GuideHome() {
+  const [stats, setStats] = useState({ unread: 0, pending: 0, members: 0, programmed: 0, tonight: 0 })
+
+  useEffect(() => {
+    const today = todayISO()
+    Promise.all([
+      supabase.from('ecoute_messages').select('id', { count: 'exact', head: true }).eq('from_guide', false).is('read_at', null),
+      supabase.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'en_attente'),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'member'),
+      supabase.from('daily_schedule').select('day', { count: 'exact', head: true }).gte('day', today).lte('day', addDays(today, 13)).not('morning_content_id', 'is', null),
+      supabase.rpc('veillee_count'),
+    ]).then(([u, p, m, s, v]) => setStats({
+      unread: u.count ?? 0, pending: p.count ?? 0, members: m.count ?? 0, programmed: s.count ?? 0, tonight: (v.data as number) ?? 0,
+    }))
+  }, [])
+
+  const tile = 'card flex flex-col gap-1 !p-4'
+  return (
+    <Page title="Espace du guide">
+      {!CRISIS.verified && (
+        <p className="rounded-2xl bg-amber-100 p-3 text-sm text-amber-900">
+          ⚠︎ Avant la mise en ligne : vérifier les numéros d’urgence (page « Si tu traverses une crise »).
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        <Link to="/guide/ecoute" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.unread}</span><span className="text-sm opacity-70">message(s) à lire</span></Link>
+        <Link to="/guide/cercle" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.pending}</span><span className="text-sm opacity-70">témoignage(s) à modérer</span></Link>
+        <Link to="/guide/programme" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.programmed}/14</span><span className="text-sm opacity-70">jours programmés à venir</span></Link>
+        <Link to="/guide/membres" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.members}</span><span className="text-sm opacity-70">membre(s)</span></Link>
+      </div>
+      <p className="text-center font-poesie text-lg italic opacity-70">✦ {stats.tonight} membre(s) ont fermé leur journée ce soir</p>
+      <div className="flex flex-col gap-3">
+        <Link to="/guide/contenus/nouveau" className="btn-primary">＋ Écrire une poésie / déposer un audio</Link>
+        <Link to="/guide/membres" className="btn-ghost">✉︎ Inviter un membre</Link>
+        <Link to="/guide/cercle" className="btn-ghost">✍︎ Publier dans le cercle</Link>
+      </div>
+    </Page>
+  )
+}
