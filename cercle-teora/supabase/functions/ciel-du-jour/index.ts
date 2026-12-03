@@ -47,7 +47,8 @@ Deno.serve(handler(async (req) => {
   // 1. Le ciel du jour
   let sky: Record<string, unknown> | null = null
   const { data: existing } = await admin.from('daily_sky').select('sky').eq('day', day).maybeSingle()
-  if (existing && !force) sky = existing.sky
+  // force ne recalcule le ciel que si l'étape « ciel » est demandée
+  if (existing && (!force || !etapes.includes('ciel'))) sky = existing.sky
   if (etapes.includes('ciel') && (!sky || force)) {
     sky = await calc('/chart', {
       utc_datetime: skyUtc(day), latitude: MARTINIQUE.latitude, longitude: MARTINIQUE.longitude, tz_name: MARTINIQUE.tz,
@@ -64,12 +65,12 @@ Deno.serve(handler(async (req) => {
     if ((count ?? 0) > 0 && !force) {
       rapport.mvila = 'déjà publiés (force: true pour réécrire)'
     } else {
-      const pool = await gatherSources(admin, [...termsForSky(sky), 'Mvila', 'Mpinanza'], 16)
+      const pool = await gatherSources(admin, [...termsForSky(sky), 'Mvila', 'Mpinanza'], 10)
       const liste = MVILA_KEYS.map((k) => `- ${k} : ${MVILA[k].luvila} (${MVILA[k].signe}), ${MVILA[k].animal}, élément ${MVILA[k].element}`).join('\n')
       const out = await redige<{ messages: Array<{ mvila: string; texte: string; sources: Source[] }> }>(system, [
         `Jour : ${day}. Ciel calculé pour la Martinique à midi.`, '', cielTexte, '',
-        'Écris un message pour chacun des 12 Mvila (champ « mvila » = la clé indiquée) :', liste, '',
-        'Extraits des cours Ki-Tuni (seules sources autorisées) :', formatSources(pool),
+        'Écris un message pour chacun des 12 signes (champ « mvila » = la clé indiquée) :', liste, '',
+        'Extraits des cours Ki-Tuni (pour agrémenter, à utiliser avec parcimonie ; seule source autorisée pour le sens Ki-Tuni) :', formatSources(pool),
       ].join('\n'), MVILA_SCHEMA)
       const status = reglages?.auto_publish_mvila ? 'publie' : 'brouillon'
       const rows = out.messages.filter((m) => MVILA_KEYS.includes(m.mvila)).map((m) => ({
@@ -110,12 +111,12 @@ Deno.serve(handler(async (req) => {
         for (const a of t.list as Array<{ a: string; b: string }>) { ids.add(a.a); ids.add(a.b) }
         const sun = ((nc.chart.bodies as Array<{ id: string; sign: string }>) ?? []).find((b) => b.id === 'sun')
         const terms = [...[...ids].map((i) => MPINANZA[i]).filter(Boolean), ...(sun ? [MVILA[sun.sign]?.luvila] : []), 'transit']
-        const pool = await gatherSources(admin, terms as string[], 12)
+        const pool = await gatherSources(admin, terms as string[], 8)
         const out = await redige<{ texte: string; sources: Source[] }>(system, [
           `Jour : ${day}. Message personnel pour un membre du cercle (${m.tutoiement ? 'tutoiement' : 'vouvoiement : écris au « vous »'}).`,
           'N’écris jamais de nom. Parle des transits du jour sur son thème, avec douceur.', '',
           'Ciel du jour (Martinique, midi) :', cielTexte, '', t.text, '',
-          'Extraits des cours Ki-Tuni (seules sources autorisées) :', formatSources(pool),
+          'Extraits des cours Ki-Tuni (pour agrémenter, à utiliser avec parcimonie ; seule source autorisée pour le sens Ki-Tuni) :', formatSources(pool),
         ].join('\n'), PERSONNEL_SCHEMA)
         const status = reglages?.auto_publish_natal ? 'publie' : 'brouillon'
         await admin.from('horoscope_personnel').upsert({

@@ -29,6 +29,13 @@ export const MPINANZA: Record<string, string> = {
   north_node: 'Sukula', south_node: 'Mfuka', asc: 'Ascendant', mc: 'Milieu du Ciel',
 }
 
+/** Noms occidentaux (base des messages) */
+export const ASTRE_FR: Record<string, string> = {
+  sun: 'Soleil', moon: 'Lune', mercury: 'Mercure', venus: 'Vénus', mars: 'Mars',
+  jupiter: 'Jupiter', saturn: 'Saturne', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluton',
+  north_node: 'Nœud Nord', south_node: 'Nœud Sud', asc: 'Ascendant', mc: 'Milieu du Ciel',
+}
+
 const ASPECTS_FR: Record<string, string> = {
   conjunction: 'conjonction', opposition: 'opposition', trine: 'trigone', square: 'carré',
   sextile: 'sextile', quincunx: 'quinconce', semisextile: 'semi-sextile', semisquare: 'semi-carré',
@@ -63,8 +70,14 @@ export async function calc<T = Record<string, unknown>>(path: string, body: unkn
 type Body = { id: string; name_fr: string; sign: string; pos_in_sign_dm: string; retrograde?: boolean; house?: number; natal_house?: number }
 type Aspect = { a: string; b: string; type: string; orb: number; applying?: boolean | null }
 
-const pos = (b: Body) => `${MPINANZA[b.id] ?? b.name_fr} (${b.name_fr}) à ${b.pos_in_sign_dm} en ${MVILA[b.sign]?.luvila ?? b.sign} (${MVILA[b.sign]?.signe ?? b.sign})${b.retrograde ? ', rétrograde' : ''}`
-const nameOf = (id: string) => MPINANZA[id] ? `${MPINANZA[id]}${id in { asc: 1, mc: 1 } ? '' : ''}` : id
+// Occidental d'abord, équivalent Ki-Tuni entre parenthèses
+const pos = (b: Body) => {
+  const nom = ASTRE_FR[b.id] ?? b.name_fr
+  const ki = MPINANZA[b.id] && MPINANZA[b.id] !== nom ? ` [Ki-Tuni : ${MPINANZA[b.id]}]` : ''
+  const sg = MVILA[b.sign] ? `${MVILA[b.sign].signe} [Mvila : ${MVILA[b.sign].luvila}]` : b.sign
+  return `${nom}${ki} à ${b.pos_in_sign_dm} ${sg}${b.retrograde ? ', rétrograde' : ''}`
+}
+const nameOf = (id: string) => ASTRE_FR[id] ?? MPINANZA[id] ?? id
 
 /** Résumé lisible du ciel du jour (pour la rédaction) */
 export function describeSky(sky: Record<string, unknown>): string {
@@ -138,16 +151,18 @@ export type Reglages = { style_examples: string; consignes: string }
 export function systemPrompt(r: Reglages): string {
   return [
     'Tu écris, au nom de TEORA (Centre TEORA, Martinique), les messages du « ciel du jour » de l’appli Tulu-Sonmèy.',
-    'Ils s’appuient sur le Ki-Tuni, astrologie kongo enseignée par TEORA. Ton rôle : traduire le ciel du jour en une parole douce, concrète et bienveillante.',
+    'La base est l’astrologie occidentale : signes, planètes, aspects et transits, avec leurs significations classiques, que tu connais. Pour TEORA, le Ki-Tuni (astrologie kongo) en est la même lecture vue d’Afrique : il vient agrémenter le message, pas le remplacer.',
     '',
-    'Règles impératives :',
-    '- Utilise UNIQUEMENT les significations présentes dans les extraits de cours fournis. N’invente aucune correspondance, aucune règle, aucun sens initiatique. Si les extraits ne disent rien d’utile sur un point, n’en parle pas.',
+    'Règles :',
+    '- Écris d’abord une vraie lecture astrologique du jour, vivante et variée : ce que le ciel met en mouvement, l’ambiance, une invitation concrète.',
+    '- Agrémente avec le Ki-Tuni de temps en temps, pas à chaque phrase : un nom de Mvila ou de Mpinanza, une image ou une idée tirée des extraits de cours fournis. Environ un message sur deux suffit ; certains peuvent rester purement occidentaux.',
+    '- Les noms Ki-Tuni fournis entre crochets sont des équivalences sûres : tu peux les employer tels quels. Pour tout le reste du Ki-Tuni (sens, règles, valeurs, rituels), n’utilise que ce qui figure dans les extraits fournis : n’invente aucune correspondance kongo.',
     '- Les positions et les aspects sont fournis : ne calcule rien et ne modifie aucune position.',
-    '- Termes Ki-Tuni exacts : Mvila (Ngo, Mpakassa, Zeba…), Mpinanza (Ntangu, Ngonda, Hangia, Kazayu, Kavita, Kizaka, Kimbenza…). Garde l’orthographe des cours.',
-    '- Tutoiement. 60 à 100 mots par message. Pas de titre, pas de liste, pas d’émoji.',
-    '- Aucune prédiction inquiétante (maladie, accident, mort, rupture certaine), aucun conseil médical, financier ou juridique. Invite plutôt à observer, ressentir, pratiquer.',
+    '- Tutoiement sauf mention contraire. 60 à 100 mots par message. Pas de titre, pas de liste, pas d’émoji. Varie les formulations d’un message à l’autre.',
+    '- Aucune prédiction inquiétante (maladie, accident, mort, rupture certaine), aucun conseil médical, financier ou juridique. Invite plutôt à observer, ressentir, agir avec conscience.',
     '- Les extraits marqués « scanné » viennent de diapositives reconnues automatiquement : ne t’en sers que si le sens est clair.',
-    '- Pour chaque message, indique les extraits réellement utilisés (titre du cours et page).',
+    '- Intègre le Ki-Tuni naturellement, sans formules comme « les cours enseignent » ou « le Ki-Tuni dit ».',
+    '- Dans « sources », indique chaque extrait de cours dont tu reprends une idée (titre et page) ; laisse la liste vide seulement si le message n’en utilise aucun.',
     r.consignes.trim() ? `\nConsignes de TEORA :\n${r.consignes.trim()}` : '',
     r.style_examples.trim() ? `\nExemples écrits par TEORA (imite ce ton et cette longueur, pas leur contenu) :\n${r.style_examples.trim()}` : '',
   ].join('\n')
