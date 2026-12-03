@@ -28,7 +28,7 @@ export default function Confidentialite() {
         <p>Uniquement pour ton accompagnement au sein du {CENTRE_NAME}. Ces informations peuvent révéler des éléments de ta santé ou de tes convictions : nous les traitons sur la base de ton <strong>consentement explicite</strong>, donné à l’entrée dans {APP_NAME}, que tu peux retirer à tout moment en supprimant ton compte.</p>
 
         <h2 className="pt-2 text-2xl">Où et comment</h2>
-        <p>Les données sont hébergées dans l’Union européenne (Supabase, région [Paris / Francfort]). L’accès est protégé par des règles strictes au niveau de chaque ligne de la base : un membre ne voit que ses propres données. Les audios sont stockés dans un espace privé et ne sont jamais accessibles par un lien permanent. L’application elle-même est servie par [Vercel / Netlify], qui ne stocke aucune donnée personnelle du cercle.</p>
+        <p>Les données sont hébergées dans l’Union européenne (Supabase, région Paris). L’accès est protégé par des règles strictes au niveau de chaque ligne de la base : un membre ne voit que ses propres données. Les audios sont stockés dans un espace privé et ne sont jamais accessibles par un lien permanent. L’application elle-même est servie par Vercel, qui ne stocke aucune donnée personnelle du cercle.</p>
         <p>Aucune donnée n’est vendue ni utilisée à des fins publicitaires. Aucun outil de mesure d’audience n’est utilisé.</p>
 
         <h2 className="pt-2 text-2xl">Le ciel du jour (facultatif)</h2>

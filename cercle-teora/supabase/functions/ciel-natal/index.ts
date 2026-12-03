@@ -8,7 +8,10 @@ import { calc, MARTINIQUE } from '../_shared/kituni.ts'
 type Lieu = { label: string; latitude: number; longitude: number }
 
 Deno.serve(handler(async (req) => {
-  const { user } = await requireUser(req)
+  const { user, client } = await requireUser(req)
+  // Réservé aux membres dont l'accès est actif (et à TEORA)
+  const { data: actif } = await client.rpc('has_access')
+  if (!actif) throw new HttpError(403, 'Ton accès au cercle n’est pas actif.')
   const body = await req.json().catch(() => ({}))
   const admin = adminClient()
 
