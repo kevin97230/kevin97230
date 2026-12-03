@@ -184,7 +184,7 @@ Pour un **rituel du soir** ou une **méditation**, procède de la même façon a
 
 ### Présenter la méthode Makuku Matato
 
-Les cinq repères (Mwelo Ntangu, Mwelo mu Ntima, Mwelo Laka, Mwelo Mbunzu, Sambila) sont déjà créés comme thèmes de la Bibliothèque.
+Les trois repères (Mpanzu, Nsaku, Nzinga) sont déjà créés comme thèmes de la Bibliothèque.
 
 1. Va dans **Espace du guide → Contenus → Thèmes et méthode Makuku Matato**.
 2. Pour chaque repère, rédige une courte description, puis touche **Enregistrer**.
@@ -244,7 +244,7 @@ Le service de calcul gratuit de Render s’endort : le premier calcul peut prend
 
 - [ ] **Vérifier les numéros d’urgence** (15, 112, 3114) depuis la Martinique, puis passer `verified: true` dans `src/config.ts`.
 - [ ] Compléter la **politique de confidentialité** : les passages entre [crochets] dans `src/pages/Confidentialite.tsx`. La faire relire.
-- [ ] Rédiger la description des cinq repères de la méthode (voir plus haut).
+- [ ] Rédiger la description des trois repères de la méthode (voir plus haut).
 - [ ] Vérifier que la région Supabase est bien **Paris (eu-west-3)**.
 - [ ] Désactiver les inscriptions libres dans Supabase (étape 2.4).
 - [ ] Brancher le SMTP (étape 3) et envoyer une invitation test.

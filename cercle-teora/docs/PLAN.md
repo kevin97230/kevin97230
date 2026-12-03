@@ -73,7 +73,7 @@ Le stockage se fait dans deux espaces :
 - Matin : poésie, question et journal, « J’ai pratiqué »
 - Soir : rituel audio, « J’ai fermé ma journée », la veillée, mode sombre
 - Bibliothèque, filtrable par thème et par type, puis le détail d’un contenu avec le lecteur
-- La méthode Makuku Matato : les cinq repères et leur description
+- La méthode Makuku Matato : les trois repères (Mpanzu, Nsaku, Nzinga) et leur description
 - L’Écoute : fil privé, texte ou vocal
 - Le Cercle : séances, publications, témoignages, réactions, commentaires
 - Pratique : calendrier doux
@@ -103,7 +103,7 @@ Le stockage se fait dans deux espaces :
 
 ## 6. Décisions prises
 
-1. **Termes de marque.** Mwelo Ntangu, Mwelo mu Ntima, Mwelo Laka, Mwelo Mbunzu et Sambila sont des thèmes de la Bibliothèque (`themes.is_method = true`). Ils sont présentés sur la page « La méthode Makuku Matato ». Le guide rédige leur description depuis son espace : aucun sens n’a été inventé.
+1. **Termes de marque.** Mpanzu, Nsaku et Nzinga sont des thèmes de la Bibliothèque (`themes.is_method = true`). Ils sont présentés sur la page « La méthode Makuku Matato ». Le guide rédige leur description depuis son espace : aucun sens n’a été inventé.
 2. **Nom de l’appli** : Tulu-Sonmèy (`app.config.json`).
 3. **Conservation** : 3 ans après la fin de l’accès, sans reconnexion. La fonction `guide_members_to_purge()` liste les comptes concernés. La fonction `purge-member` les supprime après confirmation du guide.
 4. **Appareils du guide** : illimités. La limite de 2 s’applique aux membres uniquement.
