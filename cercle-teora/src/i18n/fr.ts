@@ -14,7 +14,7 @@ export const fr = {
   'nav.cercle': 'Cercle',
   'nav.pratique': 'Pratique',
   'nav.moi': 'Mon espace',
-  'nav.guide': 'Espace du guide',
+  'nav.guide': 'Espace TEORA',
 
   // Connexion
   'login.title': 'Bienvenue dans le cercle',
@@ -74,7 +74,7 @@ export const fr = {
   'matin.saved': { tu: 'Gardé dans ton journal', vous: 'Gardé dans votre journal' },
   'matin.practiced': 'J’ai pratiqué',
   'matin.practiced_done': 'Pratique du matin accueillie 🌿',
-  'matin.empty': { tu: 'Le guide prépare la poésie du jour. Reviens un peu plus tard.', vous: 'Le guide prépare la poésie du jour. Revenez un peu plus tard.' },
+  'matin.empty': { tu: 'TEORA prépare la poésie du jour. Reviens un peu plus tard.', vous: 'TEORA prépare la poésie du jour. Revenez un peu plus tard.' },
   'matin.journal_link': 'Mon journal',
 
   // Soir
@@ -106,11 +106,11 @@ export const fr = {
   // Écoute
   'ecoute.title': 'L’Écoute',
   'ecoute.notice': {
-    tu: 'Le guide ne répond pas en temps réel. Ton message sera lu avec attention et tu recevras une réponse, écrite ou vocale.',
-    vous: 'Le guide ne répond pas en temps réel. Votre message sera lu avec attention et vous recevrez une réponse, écrite ou vocale.',
+    tu: 'TEORA ne répond pas en temps réel. Ton message sera lu avec attention et tu recevras une réponse, écrite ou vocale.',
+    vous: 'TEORA ne répond pas en temps réel. Votre message sera lu avec attention et vous recevrez une réponse, écrite ou vocale.',
   },
   'ecoute.crisis': { tu: 'Si tu traverses une crise, clique ici', vous: 'Si vous traversez une crise, cliquez ici' },
-  'ecoute.placeholder': { tu: 'Écris au guide…', vous: 'Écrivez au guide…' },
+  'ecoute.placeholder': { tu: 'Écris à TEORA…', vous: 'Écrivez à TEORA…' },
   'ecoute.send': 'Envoyer',
   'ecoute.record': 'Enregistrer un vocal',
   'ecoute.stop': 'Arrêter',
@@ -126,16 +126,16 @@ export const fr = {
     vous: 'C’est ici que vous pouvez déposer ce que vous vivez. Par écrit ou de vive voix.',
   },
   'ecoute.you': 'Toi',
-  'ecoute.guide': 'Le guide',
+  'ecoute.guide': 'TEORA',
 
   // Cercle
   'cercle.title': 'Le Cercle',
   'cercle.share': 'Partager un témoignage',
   'cercle.share_hint': {
-    tu: 'Ton témoignage sera lu par le guide avant d’être partagé au cercle.',
-    vous: 'Votre témoignage sera lu par le guide avant d’être partagé au cercle.',
+    tu: 'Ton témoignage sera lu par TEORA avant d’être partagé au cercle.',
+    vous: 'Votre témoignage sera lu par TEORA avant d’être partagé au cercle.',
   },
-  'cercle.pending': 'En attente de lecture par le guide',
+  'cercle.pending': 'En attente de lecture par TEORA',
   'cercle.comment': 'Commenter',
   'cercle.comment_placeholder': 'Un mot doux…',
   'cercle.live': 'Séance en direct',
@@ -156,7 +156,7 @@ export const fr = {
   'moi.tu': 'Tutoiement',
   'moi.vous': 'Vouvoiement',
   'moi.notifications': 'Notifications',
-  'moi.notif_on': 'Recevoir une notification quand le guide me répond',
+  'moi.notif_on': 'Recevoir une notification quand TEORA me répond',
   'moi.notif_ios': { tu: 'Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil pour activer les notifications.', vous: 'Sur iPhone, ajoutez d’abord l’appli à l’écran d’accueil pour activer les notifications.' },
   'moi.devices': 'Mes appareils (2 maximum)',
   'moi.this_device': 'cet appareil',
@@ -196,7 +196,7 @@ export const fr = {
     vous: 'Si vous êtes en danger, si vous avez des idées suicidaires ou si quelqu’un près de vous est en danger, appelez tout de suite. Vous n’êtes pas seul·e.',
   },
   'crise.call': 'Appeler le',
-  'crise.guide': 'Le guide du cercle ne répond pas en temps réel et ne remplace pas les secours.',
+  'crise.guide': 'TEORA ne répond pas en temps réel et ne remplace pas les secours.',
 
   // La méthode
   'methode.title': 'La méthode Makuku Matato',
@@ -205,7 +205,7 @@ export const fr = {
     tu: 'L’accompagnement du Centre TEORA s’appuie sur la méthode Makuku Matato, inspirée de cadres spirituels africains. Voici ses repères : chacun ouvre aussi un thème de la Bibliothèque.',
     vous: 'L’accompagnement du Centre TEORA s’appuie sur la méthode Makuku Matato, inspirée de cadres spirituels africains. Voici ses repères : chacun ouvre aussi un thème de la Bibliothèque.',
   },
-  'methode.soon': 'Le guide présentera bientôt ce repère.',
+  'methode.soon': 'TEORA présentera bientôt ce repère.',
   'methode.explore': 'Écouter et lire dans la Bibliothèque',
 
   // Journal

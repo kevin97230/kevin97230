@@ -23,7 +23,7 @@ export default function GuideHome() {
 
   const tile = 'card flex flex-col gap-1 !p-4'
   return (
-    <Page title="Espace du guide">
+    <Page title="Espace TEORA">
       {!CRISIS.verified && (
         <p className="rounded-2xl bg-amber-100 p-3 text-sm text-amber-900">
           ⚠︎ Avant la mise en ligne : vérifier les numéros d’urgence (page « Si tu traverses une crise »).

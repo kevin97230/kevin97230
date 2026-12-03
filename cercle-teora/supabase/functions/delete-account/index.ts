@@ -7,7 +7,7 @@ Deno.serve(handler(async (req) => {
   const admin = adminClient()
 
   const { data: p } = await admin.from('profiles').select('role').eq('id', user.id).single()
-  if (p?.role === 'guide') throw new HttpError(400, 'Le compte du guide ne se supprime pas depuis l’appli.')
+  if (p?.role === 'guide') throw new HttpError(400, 'Le compte TEORA ne se supprime pas depuis l’appli.')
 
   // Vocaux du fil (ceux du membre et les réponses du guide)
   for (;;) {

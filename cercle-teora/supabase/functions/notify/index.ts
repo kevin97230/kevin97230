@@ -30,7 +30,7 @@ Deno.serve(handler(async (req) => {
     if (!m || m.sender_id !== user.id) throw new HttpError(403, 'Interdit')
     if (m.from_guide) {
       recipients = (await admin.from('profiles').select('id,tutoiement').eq('id', m.member_id)).data ?? []
-      payload = (r) => ({ title: 'L’Écoute', body: r.tutoiement ? 'Le guide t’a répondu 🌿' : 'Le guide vous a répondu 🌿', url: '/ecoute' })
+      payload = (r) => ({ title: 'L’Écoute', body: r.tutoiement ? 'TEORA t’a répondu 🌿' : 'TEORA vous a répondu 🌿', url: '/ecoute' })
     } else {
       recipients = await guides()
       payload = () => ({ title: 'L’Écoute', body: 'Un membre a déposé un message.', url: `/guide/ecoute/${m.member_id}` })
@@ -47,7 +47,7 @@ Deno.serve(handler(async (req) => {
     recipients = ((await admin.from('profiles').select('id,tutoiement,access_ends_at')
       .eq('role', 'member').eq('status', 'active')).data ?? [])
       .filter((r: { access_ends_at: string | null }) => !r.access_ends_at || r.access_ends_at >= today)
-    payload = () => ({ title: 'Le Cercle', body: 'Le guide a partagé un mot avec le cercle.', url: '/cercle' })
+    payload = () => ({ title: 'Le Cercle', body: 'TEORA a partagé un mot avec le cercle.', url: '/cercle' })
   } else {
     throw new HttpError(400, 'Rien à notifier')
   }

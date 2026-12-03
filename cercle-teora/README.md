@@ -4,6 +4,8 @@ L’appli privée du Centre TEORA : **le matin j’ouvre, le soir je ferme.**
 C’est une web-app installable sur l’écran d’accueil du téléphone, sans passer par l’App Store, et accessible uniquement sur invitation.
 
 > Le nom de l’appli, **Tulu-Sonmèy**, est défini à un seul endroit : le fichier `app.config.json`.
+>
+> Dans l’appli, l’administration s’appelle **TEORA** (« Espace TEORA »). Dans la base et dans ce mode d’emploi, ce rôle porte son nom technique : **guide**. Donner le rôle `guide` à un compte, c’est lui ouvrir l’Espace TEORA.
 
 Ce guide est écrit pour une personne qui n’est pas développeuse. Suis les étapes dans l’ordre. Compte environ 1 h 30 la première fois.
 
