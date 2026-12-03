@@ -195,6 +195,15 @@ Les données d’un membre sont conservées 3 ans si son accès est terminé dep
 
 Les comptes concernés apparaissent en haut de **Espace du guide → Membres**, dans un encadré « À supprimer ». Le bouton **Supprimer** efface le compte, le journal, les vocaux et les messages. Rien n’est supprimé sans ta confirmation.
 
+## 8 bis. Les cours Ki-Tuni
+
+Tes cours Ki-Tuni viennent de ton dépôt **privé** ki-ntuni (`connaissances/cours-texte/` et `connaissances/config/correspondances.json`). Ils sont copiés **dans la base Supabase uniquement**, jamais dans ce dépôt, qui est public.
+
+- **Les consulter** : espace guide → Accueil → **Chercher dans les cours Ki-Tuni**. Accents et traits d’union sont facultatifs. Toi seul·e vois ces textes, les membres n’y ont pas accès.
+- **Diapositives scannées** (« Cours 5 » à « Cours 13 ») : leur texte a été reconnu automatiquement et contient des erreurs. Vérifie toujours sur le PDF avant de citer.
+- **Après une mise à jour des cours dans ki-ntuni** : relancer l’import (technique, à demander à Claude) :
+  `node scripts/import-kituni.mjs <chemin vers ki-ntuni/connaissances> <dossier hors de ce dépôt>`, puis exécuter les fichiers SQL produits dans l’ordre. L’import remplace les cours existants, sans doublon.
+
 ## 9. Avant l’ouverture : la check-list
 
 - [ ] **Vérifier les numéros d’urgence** (15, 112, 3114) depuis la Martinique, puis passer `verified: true` dans `src/config.ts`.

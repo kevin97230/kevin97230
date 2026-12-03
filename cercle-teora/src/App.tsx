@@ -30,6 +30,7 @@ import GuideMembre from './pages/guide/GuideMembre'
 import GuideEcoute from './pages/guide/GuideEcoute'
 import GuideEcouteFil from './pages/guide/GuideEcouteFil'
 import GuideCercle from './pages/guide/GuideCercle'
+import GuideCours from './pages/guide/GuideCours'
 
 /** Mode sombre automatique le soir (18 h – 5 h, heure de l'appareil) */
 function useEveningTheme() {
@@ -118,6 +119,7 @@ export default function App() {
         <Route path="/guide/ecoute" element={<GuideEcoute />} />
         <Route path="/guide/ecoute/:memberId" element={<GuideEcouteFil />} />
         <Route path="/guide/cercle" element={<GuideCercle />} />
+        <Route path="/guide/cours" element={<GuideCours />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
