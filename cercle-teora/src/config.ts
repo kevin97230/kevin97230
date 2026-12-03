@@ -10,7 +10,7 @@ export const TIMEZONE = 'America/Martinique'
 
 /** Termes de marque : toujours écrits exactement ainsi. */
 export const BRAND = {
-  methode: 'Makuku Matato',
+  methode: 'Makuku Matatu',
   mpanzu: 'Mpanzu',
   nsaku: 'Nsaku',
   nzinga: 'Nzinga',

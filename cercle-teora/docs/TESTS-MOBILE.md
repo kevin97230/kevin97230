@@ -88,6 +88,6 @@ Note toute anomalie avec le modèle du téléphone, la version du système et un
 
 | # | Action | Résultat attendu | iPhone | Android |
 |---|---|---|:-:|:-:|
-| 7.1 | Bibliothèque → « Découvrir la méthode Makuku Matato » | Les 3 repères s’affichent, écrits exactement : Mpanzu, Nsaku, Nzinga | ☐ | ☐ |
+| 7.1 | Bibliothèque → « Découvrir la méthode Makuku Matatu » | Les 3 repères s’affichent, écrits exactement : Mpanzu, Nsaku, Nzinga | ☐ | ☐ |
 | 7.2 | Guide : rédiger la description d’un repère | Elle apparaît sur la page de la méthode | ☐ | ☐ |
 | 7.3 | Toucher « Écouter et lire dans la Bibliothèque » sous un repère | La Bibliothèque s’ouvre filtrée sur ce thème | ☐ | ☐ |

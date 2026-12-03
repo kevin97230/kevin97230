@@ -182,14 +182,14 @@ Le jour venu, à minuit (heure de Martinique), les membres trouvent la poésie d
 
 Pour un **rituel du soir** ou une **méditation**, procède de la même façon avec le type *Rituel du soir* ou *Méditation*, et ajoute le fichier audio.
 
-### Présenter la méthode Makuku Matato
+### Présenter la méthode Makuku Matatu
 
 Les trois repères (Mpanzu, Nsaku, Nzinga) sont déjà créés comme thèmes de la Bibliothèque.
 
-1. Va dans **Espace du guide → Contenus → Thèmes et méthode Makuku Matato**.
+1. Va dans **Espace du guide → Contenus → Thèmes et méthode Makuku Matatu**.
 2. Pour chaque repère, rédige une courte description, puis touche **Enregistrer**.
 
-Les membres la lisent sur la page **La méthode Makuku Matato**, accessible depuis la Bibliothèque et depuis Mon espace. Chaque repère y ouvre ses contenus dans la Bibliothèque. Quand tu crées un contenu, choisis le repère dans le champ **Thème**.
+Les membres la lisent sur la page **La méthode Makuku Matatu**, accessible depuis la Bibliothèque et depuis Mon espace. Chaque repère y ouvre ses contenus dans la Bibliothèque. Quand tu crées un contenu, choisis le repère dans le champ **Thème**.
 
 ### Conservation des données (3 ans)
 

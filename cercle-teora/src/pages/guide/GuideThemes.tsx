@@ -25,7 +25,7 @@ export default function GuideThemes() {
   }
 
   return (
-    <Page back="/guide/contenus" title="Thèmes" eyebrow="Bibliothèque et méthode Makuku Matato">
+    <Page back="/guide/contenus" title="Thèmes" eyebrow="Bibliothèque et méthode Makuku Matatu">
       <p className="text-sm opacity-80">
         Les thèmes cochés « méthode » apparaissent sur la page <em>La méthode {BRAND.methode}</em> avec leur description.
         Écris toujours les termes exactement ainsi : {Object.values(BRAND).filter((v) => v !== BRAND.methode).join(', ')}.
