@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { callFunction, supabase } from '../lib/supabase'
 import { MVILA, MVILA_KEYS } from '../lib/kituni'
 import { CielCard } from '../components/CielDuJour'
+import { MonTheme } from '../components/MonTheme'
 import { ErrorText, MedicalNotice, Page } from '../components/ui'
 
 type Lieu = { label: string; latitude: number; longitude: number }
@@ -82,6 +83,8 @@ export default function Ciel() {
           </div>
         </section>
       )}
+
+      {mode === 'natal' && naissance && profile && <MonTheme userId={profile.id} heureConnue={Boolean(naissance.birth_time)} />}
 
       {mode === 'natal' && (naissance
         ? (
