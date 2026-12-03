@@ -41,7 +41,7 @@ export function Layout({ guide }: { guide?: boolean }) {
       <header className="pt-safe sticky top-0 z-20 bg-[#f6fbf9]/85 backdrop-blur dark:bg-nuit-950/85">
         <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-3">
           <Link to={guide ? '/guide' : '/'} className="font-poesie text-xl tracking-wide text-eau-800 dark:text-eau-100">
-            {APP_NAME}{guide && <span className="ml-2 text-sm text-eau-600">· guide</span>}
+            {APP_NAME}{guide && <span className="ml-2 text-sm text-eau-600">· administration</span>}
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             {isGuide && (

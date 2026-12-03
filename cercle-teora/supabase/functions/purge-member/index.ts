@@ -5,7 +5,7 @@ import { adminClient, handler, HttpError, json, requireUser } from '../_shared/u
 Deno.serve(handler(async (req) => {
   const { client } = await requireUser(req)
   const { data: isGuide } = await client.rpc('is_guide')
-  if (!isGuide) throw new HttpError(403, 'Réservé au guide')
+  if (!isGuide) throw new HttpError(403, 'Réservé à TEORA')
 
   const { member_id } = await req.json()
   if (!member_id) throw new HttpError(400, 'member_id manquant')

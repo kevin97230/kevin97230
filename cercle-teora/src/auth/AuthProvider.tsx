@@ -12,6 +12,8 @@ interface AuthState {
   session: Session | null
   profile: Profile | null
   loading: boolean
+  /** Le profil n'a pas pu être chargé (réseau ou droits de la base) */
+  profileError: boolean
   isGuide: boolean
   /** Accès aux contenus ouvert (actif, consentant, non expiré) */
   hasAccess: boolean
@@ -30,13 +32,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [profileError, setProfileError] = useState(false)
   const [wasEvicted, setWasEvicted] = useState(() => {
     try { return sessionStorage.getItem(EVICTED_FLAG) === '1' } catch { return false }
   })
   const registeredFor = useRef<string | null>(null)
 
   const loadProfile = useCallback(async (uid: string) => {
-    const { data } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle()
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle()
+    if (error) console.error('Profil illisible :', error.message)
+    setProfileError(Boolean(error) || !data)
     setProfile((data as Profile) ?? null)
   }, [])
 
@@ -96,14 +101,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (!profile.access_ends_at || profile.access_ends_at >= todayISO()),
     )
     return {
-      session, profile, loading, isGuide, hasAccess, tu,
+      session, profile, loading, profileError, isGuide, hasAccess, tu,
       t: (key) => translate(key, tu),
       refreshProfile: async () => { if (session) await loadProfile(session.user.id) },
       signOut: async () => { await supabase.auth.signOut({ scope: 'local' }) },
       wasEvicted,
       clearEvicted: () => { try { sessionStorage.removeItem(EVICTED_FLAG) } catch { /* rien */ } setWasEvicted(false) },
     }
-  }, [session, profile, loading, wasEvicted, loadProfile])
+  }, [session, profile, loading, profileError, wasEvicted, loadProfile])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

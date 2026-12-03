@@ -4,6 +4,8 @@ L’appli privée du Centre TEORA : **le matin j’ouvre, le soir je ferme.**
 C’est une web-app installable sur l’écran d’accueil du téléphone, sans passer par l’App Store, et accessible uniquement sur invitation.
 
 > Le nom de l’appli, **Tulu-Sonmèy**, est défini à un seul endroit : le fichier `app.config.json`.
+>
+> Dans l’appli, l’administration s’appelle **TEORA** (« Espace TEORA »). Dans la base et dans ce mode d’emploi, ce rôle porte son nom technique : **guide**. Donner le rôle `guide` à un compte, c’est lui ouvrir l’Espace TEORA.
 
 Ce guide est écrit pour une personne qui n’est pas développeuse. Suis les étapes dans l’ordre. Compte environ 1 h 30 la première fois.
 
@@ -194,6 +196,15 @@ Les membres la lisent sur la page **La méthode Makuku Matato**, accessible depu
 Les données d’un membre sont conservées 3 ans si son accès est terminé depuis plus de 3 ans **et** s’il ne s’est pas reconnecté pendant ce temps. Ensuite, elles sont supprimées définitivement.
 
 Les comptes concernés apparaissent en haut de **Espace du guide → Membres**, dans un encadré « À supprimer ». Le bouton **Supprimer** efface le compte, le journal, les vocaux et les messages. Rien n’est supprimé sans ta confirmation.
+
+## 8 bis. Les cours Ki-Tuni
+
+Tes cours Ki-Tuni viennent de ton dépôt **privé** ki-ntuni (`connaissances/cours-texte/` et `connaissances/config/correspondances.json`). Ils sont copiés **dans la base Supabase uniquement**, jamais dans ce dépôt, qui est public.
+
+- **Les consulter** : espace guide → Accueil → **Chercher dans les cours Ki-Tuni**. Accents et traits d’union sont facultatifs. Toi seul·e vois ces textes, les membres n’y ont pas accès.
+- **Diapositives scannées** (« Cours 5 » à « Cours 13 ») : leur texte a été reconnu automatiquement et contient des erreurs. Vérifie toujours sur le PDF avant de citer.
+- **Après une mise à jour des cours dans ki-ntuni** : relancer l’import (technique, à demander à Claude) :
+  `node scripts/import-kituni.mjs <chemin vers ki-ntuni/connaissances> <dossier hors de ce dépôt>`, puis exécuter les fichiers SQL produits dans l’ordre. L’import remplace les cours existants, sans doublon.
 
 ## 9. Avant l’ouverture : la check-list
 

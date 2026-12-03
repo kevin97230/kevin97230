@@ -17,9 +17,9 @@ export default function Confidentialite() {
         <h2 className="pt-2 text-2xl">Ce que nous conservons</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Ton adresse email et ton prénom, pour te donner accès au cercle.</li>
-          <li>Ton journal : visible par toi seul·e, jamais par le guide.</li>
-          <li>Tes messages écrits et vocaux de L’Écoute : visibles par toi et par le guide uniquement.</li>
-          <li>Ta pratique (jours pratiqués matin et soir) et tes écoutes : visibles par toi et par le guide, pour ajuster l’accompagnement.</li>
+          <li>Ton journal : visible par toi seul·e, jamais par TEORA.</li>
+          <li>Tes messages écrits et vocaux de L’Écoute : visibles par toi et par TEORA uniquement.</li>
+          <li>Ta pratique (jours pratiqués matin et soir) et tes écoutes : visibles par toi et par TEORA, pour ajuster l’accompagnement.</li>
           <li>Tes témoignages et commentaires dans le cercle, si tu choisis d’en publier.</li>
           <li>Les appareils connectés (2 maximum), pour protéger ton compte et les contenus.</li>
         </ul>

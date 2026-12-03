@@ -30,6 +30,7 @@ import GuideMembre from './pages/guide/GuideMembre'
 import GuideEcoute from './pages/guide/GuideEcoute'
 import GuideEcouteFil from './pages/guide/GuideEcouteFil'
 import GuideCercle from './pages/guide/GuideCercle'
+import GuideCours from './pages/guide/GuideCours'
 
 /** Mode sombre automatique le soir (18 h – 5 h, heure de l'appareil) */
 function useEveningTheme() {
@@ -50,11 +51,23 @@ function useEveningTheme() {
 const OPEN_WHEN_CLOSED = ['/acces', '/moi', '/journal', '/pratique', '/crise', '/confidentialite']
 
 function Guard({ children, guide }: { children: ReactNode; guide?: boolean }) {
-  const { session, profile, loading, hasAccess, isGuide } = useAuth()
+  const { session, profile, loading, profileError, hasAccess, isGuide, refreshProfile, signOut } = useAuth()
   const { pathname } = useLocation()
   if (loading) return <Spinner />
   if (!session) return <Navigate to="/connexion" replace state={{ from: pathname }} />
-  if (!profile) return <Spinner />
+  if (!profile) {
+    if (!profileError) return <Spinner />
+    return (
+      <main className="mx-auto max-w-md p-8 text-center">
+        <h1 className="mb-4 text-3xl">Ton espace ne s’ouvre pas</h1>
+        <p className="mb-6">Ton profil n’a pas pu être chargé. Vérifie ta connexion, puis réessaie. Si cela continue, préviens le Centre.</p>
+        <div className="flex flex-col gap-3">
+          <button className="btn-primary" onClick={() => void refreshProfile()}>Réessayer</button>
+          <button className="btn-ghost" onClick={() => void signOut()}>Me déconnecter</button>
+        </div>
+      </main>
+    )
+  }
   if (!profile.consent_at) return <Navigate to="/bienvenue" replace />
   if (guide && !isGuide) return <Navigate to="/" replace />
   if (!hasAccess && !OPEN_WHEN_CLOSED.some((p) => pathname.startsWith(p))) return <Navigate to="/acces" replace />
@@ -106,6 +119,7 @@ export default function App() {
         <Route path="/guide/ecoute" element={<GuideEcoute />} />
         <Route path="/guide/ecoute/:memberId" element={<GuideEcouteFil />} />
         <Route path="/guide/cercle" element={<GuideCercle />} />
+        <Route path="/guide/cours" element={<GuideCours />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

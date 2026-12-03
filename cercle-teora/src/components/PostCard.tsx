@@ -61,7 +61,7 @@ export function PostCard({ post, authorName, onDelete }: { post: Post; authorNam
   return (
     <article className="card">
       <p className="eyebrow mb-2">
-        {isLive ? t('cercle.live') : isTestimony ? t('cercle.testimony') : (authorName ?? 'Le guide')} · {formatDateTime(post.published_at ?? post.created_at)}
+        {isLive ? t('cercle.live') : isTestimony ? t('cercle.testimony') : (authorName ?? 'TEORA')} · {formatDateTime(post.published_at ?? post.created_at)}
       </p>
       {post.title && <h2 className="mb-2 text-2xl">{post.title}</h2>}
       {post.body && <p className="whitespace-pre-line leading-relaxed">{post.body}</p>}

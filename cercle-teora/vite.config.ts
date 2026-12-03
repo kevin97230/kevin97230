@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -7,7 +7,31 @@ import appConfig from './app.config.json'
 // Nom de l'appli : à changer UNIQUEMENT dans app.config.json
 const APP_NAME = appConfig.appName
 
-export default defineConfig({
+/**
+ * Garde-fou : la clé publiée dans l'appli doit être la clé « anon / public ».
+ * Un jeton personnel (sbp_…), une clé secrète (sb_secret_…) ou la clé
+ * service_role donneraient un accès complet à n'importe quel visiteur.
+ */
+function assertPublicSupabaseKey(key: string | undefined) {
+  if (!key) return
+  const k = key.trim()
+  let role = ''
+  if (k.startsWith('eyJ')) {
+    try { role = JSON.parse(Buffer.from(k.split('.')[1], 'base64url').toString()).role ?? '' } catch { /* clé illisible */ }
+  }
+  if (k.startsWith('sbp_') || k.startsWith('sb_secret_') || role === 'service_role') {
+    throw new Error(
+      '\n⛔ VITE_SUPABASE_ANON_KEY ne contient pas la clé publique « anon ».\n' +
+      '   Elle contient un jeton personnel ou une clé secrète : publier le site l\'exposerait à tout le monde.\n' +
+      '   Supprime ce jeton dans Supabase, puis mets la clé anon (Project Settings → API Keys → Legacy → anon).\n',
+    )
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  assertPublicSupabaseKey(env.VITE_SUPABASE_ANON_KEY)
+  return {
   plugins: [
     react(),
     { name: 'app-name', transformIndexHtml: (html) => html.replace('%APP_NAME%', APP_NAME) },
@@ -39,4 +63,5 @@ export default defineConfig({
       },
     }),
   ],
+}
 })

@@ -8,7 +8,7 @@ const ACCESS_TYPES = ['cycle_3_mois', 'abonnement', 'offert']
 Deno.serve(handler(async (req) => {
   const { client, user } = await requireUser(req)
   const { data: isGuide } = await client.rpc('is_guide')
-  if (!isGuide) throw new HttpError(403, 'Réservé au guide')
+  if (!isGuide) throw new HttpError(403, 'Réservé à TEORA')
 
   const body = await req.json()
   const email = String(body.email ?? '').trim().toLowerCase()

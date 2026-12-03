@@ -13,7 +13,7 @@ export default function Crise() {
 
       {isGuide && !CRISIS.verified && (
         <p className="mb-6 rounded-2xl bg-amber-100 p-3 text-sm text-amber-900">
-          Visible uniquement par le guide : ces numéros doivent être vérifiés avant la mise en ligne
+          Visible uniquement par TEORA : ces numéros doivent être vérifiés avant la mise en ligne
           (voir <code>src/config.ts</code>, réglage <code>CRISIS.verified</code>).
         </p>
       )}
