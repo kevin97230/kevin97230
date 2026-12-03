@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useToday } from '../lib/daily'
 import { formatDay } from '../lib/dates'
 import { AudioPlayer } from '../components/AudioPlayer'
+import { CielCard } from '../components/CielDuJour'
 import { Empty, MedicalNotice, Page, Spinner } from '../components/ui'
 
 export default function Matin() {
@@ -45,6 +46,8 @@ export default function Matin() {
           </>
         ) : <Empty>{t('matin.empty')}</Empty>}
       </section>
+
+      <CielCard />
 
       {schedule?.question && (
         <section className="card">

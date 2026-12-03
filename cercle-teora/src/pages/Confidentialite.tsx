@@ -31,6 +31,9 @@ export default function Confidentialite() {
         <p>Les données sont hébergées dans l’Union européenne (Supabase, région [Paris / Francfort]). L’accès est protégé par des règles strictes au niveau de chaque ligne de la base : un membre ne voit que ses propres données. Les audios sont stockés dans un espace privé et ne sont jamais accessibles par un lien permanent. L’application elle-même est servie par [Vercel / Netlify], qui ne stocke aucune donnée personnelle du cercle.</p>
         <p>Aucune donnée n’est vendue ni utilisée à des fins publicitaires. Aucun outil de mesure d’audience n’est utilisé.</p>
 
+        <h2 className="pt-2 text-2xl">Le ciel du jour (facultatif)</h2>
+        <p>Si tu choisis le ciel du jour <strong>par ton Mvila</strong>, seul ton signe est enregistré. Si tu choisis <strong>ton thème natal</strong>, ta date, ton heure et ton lieu de naissance sont enregistrés avec ton accord explicite, pour calculer ton thème (sur notre service de calcul hébergé dans l’Union européenne). Seuls toi et {CENTRE_NAME} y avez accès. Les messages sont rédigés avec l’aide de Claude (Anthropic, États-Unis) : seules les positions des astres lui sont transmises, jamais ton nom, ton email ni ta date de naissance. Tu peux effacer ces données à tout moment depuis « Mon ciel ».</p>
+
         <h2 className="pt-2 text-2xl">Combien de temps</h2>
         <p>Tant que ton compte existe. À la fin de ton accès, ton compte est conservé pour que tu retrouves ton journal ; tu peux le supprimer à tout moment. Si ton accès est terminé depuis plus de {RETENTION_YEARS} ans et que tu ne t’es pas reconnecté·e pendant {RETENTION_YEARS} ans, ton compte et toutes tes données (journal, vocaux, messages) sont supprimés définitivement.</p>
 

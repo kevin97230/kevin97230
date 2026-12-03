@@ -52,3 +52,10 @@ verify_jwt = true
 verify_jwt = true
 [functions.purge-member]
 verify_jwt = true
+
+[functions.ciel-natal]
+verify_jwt = true
+
+# Appelée aussi par la tâche planifiée (en-tête x-cron-secret) : l'accès est vérifié dans la fonction
+[functions.ciel-du-jour]
+verify_jwt = false

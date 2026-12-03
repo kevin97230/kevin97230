@@ -119,6 +119,7 @@ export default function Moi() {
       </section>
 
       <section className="flex flex-col gap-3">
+        <Link to="/ciel" className="btn-ghost">☉ Mon ciel du jour</Link>
         <Link to="/journal" className="btn-ghost">{t('moi.journal')}</Link>
         <Link to="/methode" className="btn-ghost">{t('methode.title')}</Link>
         <Link to="/crise" className="btn-ghost">{t('moi.crisis')}</Link>
