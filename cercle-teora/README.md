@@ -206,6 +206,40 @@ Tes cours Ki-Tuni viennent de ton dépôt **privé** ki-ntuni (`connaissances/co
 - **Après une mise à jour des cours dans ki-ntuni** : relancer l’import (technique, à demander à Claude) :
   `node scripts/import-kituni.mjs <chemin vers ki-ntuni/connaissances> <dossier hors de ce dépôt>`, puis exécuter les fichiers SQL produits dans l’ordre. L’import remplace les cours existants, sans doublon.
 
+## 8 ter. Le ciel du jour (horoscope Ki-Tuni)
+
+Chaque membre choisit dans **Mon espace → Mon ciel du jour** :
+- **par son Mvila** : il choisit son signe, aucune donnée personnelle ;
+- **par son thème natal** : date, heure (ou « heure inconnue ») et lieu de naissance, avec son accord. Il peut tout effacer à tout moment.
+
+Le message du jour apparaît sur la page **Matin** (le message personnel en priorité, sinon celui de son Mvila).
+
+**Côté TEORA** : espace TEORA → **Ciel du jour**. Bouton « Préparer ce jour » : calcul des positions (moteur KI-NTUNI), puis rédaction par Claude à partir **uniquement** des extraits de tes cours, avec les sources citées. Tu relis, corriges, publies. Dans les réglages : préparation automatique chaque soir, publication sans relecture, exemples de ton style et consignes.
+
+### Mise en service (une seule fois)
+
+1. **Base** : exécuter `supabase/migrations/20261204000001_ciel_du_jour.sql` dans le SQL Editor.
+2. **Secrets des fonctions** (Supabase → Edge Functions → Secrets) :
+   | Nom | Valeur |
+   |---|---|
+   | `CALC_URL` | adresse du service `ki-ntuni-calc` sur Render (ex. `https://ki-ntuni-calc.onrender.com`) |
+   | `CALC_KEY` | la variable `SERVICE_KEY` de ce service (Render → Environment) |
+   | `ANTHROPIC_API_KEY` | ta clé API Claude (console.anthropic.com), quand tu l’auras |
+   | `CRON_SECRET` | une longue phrase au hasard, pour la tâche du soir |
+3. **Déployer les fonctions** : `npx supabase functions deploy ciel-natal ciel-du-jour export-data --project-ref mqcmgfpwnlyvnyxbytva`.
+4. **Préparation automatique chaque soir** (facultatif, 21 h en Martinique = 01 h UTC) : activer les extensions `pg_cron` et `pg_net`, puis :
+   ```sql
+   select cron.schedule('ciel-du-jour', '0 1 * * *', $$
+     select net.http_post(
+       url := 'https://mqcmgfpwnlyvnyxbytva.supabase.co/functions/v1/ciel-du-jour',
+       headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','<MÊME VALEUR QUE CRON_SECRET>'),
+       body := '{}'::jsonb, timeout_milliseconds := 150000)
+   $$);
+   ```
+   Puis cocher « Préparer automatiquement chaque soir » dans les réglages. Sans clé Claude, la préparation s’arrête avec le message « La clé de l’API Claude n’est pas encore enregistrée » : rien n’est publié.
+
+Le service de calcul gratuit de Render s’endort : le premier calcul peut prendre une minute.
+
 ## 9. Avant l’ouverture : la check-list
 
 - [ ] **Vérifier les numéros d’urgence** (15, 112, 3114) depuis la Martinique, puis passer `verified: true` dans `src/config.ts`.

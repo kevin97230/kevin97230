@@ -1,0 +1,223 @@
+// Ki-Tuni : moteur de calcul KI-NTUNI, sources tirées des cours, rédaction par Claude.
+import Anthropic from 'npm:@anthropic-ai/sdk@1.12.0'
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
+import { HttpError } from './utils.ts'
+
+// ---------------------------------------------------------------------
+// Signes ↔ Mvila et astres ↔ Mpinanza (correspondances.json du dépôt ki-ntuni,
+// sources : « 03 - Les bases de l'analyse des Mvila » p.4 ; « 04 - Les Mpina-Nza » p.9 ; cours 11 p.2)
+// ---------------------------------------------------------------------
+export const MVILA: Record<string, { signe: string; luvila: string; animal: string; element: string }> = {
+  aries:       { signe: 'Bélier',     luvila: 'Ngo',       animal: 'Léopard',     element: 'Tiya (feu)' },
+  taurus:      { signe: 'Taureau',    luvila: 'Mpakassa',  animal: 'Buffle',      element: 'Nto (terre)' },
+  gemini:      { signe: 'Gémeaux',    luvila: 'Zeba',      animal: 'Zèbre',       element: 'Mpi (air)' },
+  cancer:      { signe: 'Cancer',     luvila: 'Nguvu',     animal: 'Hippopotame', element: 'Masa (eau)' },
+  leo:         { signe: 'Lion',       luvila: 'Nkosi',     animal: 'Lion',        element: 'Tiya (feu)' },
+  virgo:       { signe: 'Vierge',     luvila: 'Mfuluputu', animal: 'Dromadaire',  element: 'Nto (terre)' },
+  libra:       { signe: 'Balance',    luvila: 'Kwango',    animal: 'Girafe',      element: 'Mpi (air)' },
+  scorpio:     { signe: 'Scorpion',   luvila: 'Nzau',      animal: 'Éléphant',    element: 'Masa (eau)' },
+  sagittarius: { signe: 'Sagittaire', luvila: 'Ngo-mvudi', animal: 'Guépard',     element: 'Tiya (feu)' },
+  capricorn:   { signe: 'Capricorne', luvila: 'Mbambi',    animal: 'Rhinocéros',  element: 'Nto (terre)' },
+  aquarius:    { signe: 'Verseau',    luvila: 'Kimpiti',   animal: 'Antilope',    element: 'Mpi (air)' },
+  pisces:      { signe: 'Poissons',   luvila: 'Ngandu',    animal: 'Crocodile',   element: 'Masa (eau)' },
+}
+export const MVILA_KEYS = Object.keys(MVILA)
+
+export const MPINANZA: Record<string, string> = {
+  sun: 'Ntangu', moon: 'Ngonda', mercury: 'Hangia', venus: 'Kazayu', mars: 'Kavita',
+  jupiter: 'Kizaka', saturn: 'Kimbenza', uranus: 'Lukazi', neptune: 'Nepitu', pluto: 'Nengilu',
+  north_node: 'Sukula', south_node: 'Mfuka', asc: 'Ascendant', mc: 'Milieu du Ciel',
+}
+
+const ASPECTS_FR: Record<string, string> = {
+  conjunction: 'conjonction', opposition: 'opposition', trine: 'trigone', square: 'carré',
+  sextile: 'sextile', quincunx: 'quinconce', semisextile: 'semi-sextile', semisquare: 'semi-carré',
+  sesquiquadrate: 'sesqui-carré', quintile: 'quintile', biquintile: 'biquintile',
+}
+
+/** Lieu de référence du ciel collectif : Fort-de-France, à midi heure de Martinique */
+export const MARTINIQUE = { latitude: 14.6037, longitude: -61.0742, tz: 'America/Martinique' }
+export const skyUtc = (day: string) => `${day}T16:00:00Z` // 12:00 AST (UTC-4, sans heure d'été)
+
+// ---------------------------------------------------------------------
+// Moteur de calcul KI-NTUNI (calc-service, Swiss Ephemeris)
+// ---------------------------------------------------------------------
+export async function calc<T = Record<string, unknown>>(path: string, body: unknown): Promise<T> {
+  const url = Deno.env.get('CALC_URL'), key = Deno.env.get('CALC_KEY')
+  if (!url || !key) throw new HttpError(503, 'Le moteur de calcul n’est pas encore relié (CALC_URL / CALC_KEY).')
+  // Le service gratuit de Render se met en veille : le premier appel peut prendre ~1 min
+  const res = await fetch(url.replace(/\/$/, '') + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Service-Key': key },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120_000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const msg = (data as { error?: { message?: string }; detail?: unknown }).error?.message ?? JSON.stringify((data as { detail?: unknown }).detail ?? data)
+    throw new HttpError(res.status >= 500 ? 502 : 400, `Moteur de calcul : ${msg}`)
+  }
+  return data as T
+}
+
+type Body = { id: string; name_fr: string; sign: string; pos_in_sign_dm: string; retrograde?: boolean; house?: number; natal_house?: number }
+type Aspect = { a: string; b: string; type: string; orb: number; applying?: boolean | null }
+
+const pos = (b: Body) => `${MPINANZA[b.id] ?? b.name_fr} (${b.name_fr}) à ${b.pos_in_sign_dm} en ${MVILA[b.sign]?.luvila ?? b.sign} (${MVILA[b.sign]?.signe ?? b.sign})${b.retrograde ? ', rétrograde' : ''}`
+const nameOf = (id: string) => MPINANZA[id] ? `${MPINANZA[id]}${id in { asc: 1, mc: 1 } ? '' : ''}` : id
+
+/** Résumé lisible du ciel du jour (pour la rédaction) */
+export function describeSky(sky: Record<string, unknown>): string {
+  const bodies = (sky.bodies as Body[]) ?? []
+  const nodes = (sky.nodes as Body[]) ?? []
+  const aspects = ((sky.aspects as Aspect[]) ?? []).filter((a) => !['asc', 'mc', 'dsc', 'fc'].includes(a.a) && !['asc', 'mc', 'dsc', 'fc'].includes(a.b))
+    .sort((x, y) => x.orb - y.orb).slice(0, 10)
+  const cycles = sky.cycles as Record<string, { nom_etoile?: string; nom_phase?: string }> | undefined
+  return [
+    'Positions (zodiaque tropical) :',
+    ...bodies.map((b) => '- ' + pos(b)),
+    ...nodes.map((n) => '- ' + pos(n)),
+    'Aspects les plus serrés entre astres :',
+    ...aspects.map((a) => `- ${nameOf(a.a)} ${ASPECTS_FR[a.type] ?? a.type} ${nameOf(a.b)} (orbe ${a.orb.toFixed(1)}°${a.applying ? ', en formation' : ''})`),
+    ...(cycles?.mercury?.nom_phase ? [`Cycle de Hangia : ${cycles.mercury.nom_phase}`] : []),
+    ...(cycles?.venus?.nom_phase ? [`Cycle de Kazayu : ${cycles.venus.nom_phase}`] : []),
+  ].join('\n')
+}
+
+/** Résumé des transits du jour sur un thème natal */
+export function describeTransits(tr: Record<string, unknown>, natal: Record<string, unknown>): { text: string; list: unknown[] } {
+  const asp = ((tr.aspects_to_natal as Aspect[]) ?? []).sort((x, y) => x.orb - y.orb).slice(0, 8)
+  const natalBodies = (natal.bodies as Body[]) ?? []
+  const angles = natal.angles as { reliable?: boolean; asc?: { sign: string } } | undefined
+  const sun = natalBodies.find((b) => b.id === 'sun'), moon = natalBodies.find((b) => b.id === 'moon')
+  const text = [
+    'Repères du thème natal :',
+    ...(sun ? ['- ' + pos(sun)] : []),
+    ...(moon ? ['- ' + pos(moon)] : []),
+    angles?.reliable && angles.asc ? `- Ascendant en ${MVILA[angles.asc.sign]?.luvila} (${MVILA[angles.asc.sign]?.signe})` : '- Heure de naissance inconnue : ascendant et maisons non utilisables',
+    'Transits du jour (astre du jour → astre natal) :',
+    ...(asp.length ? asp.map((a) => `- ${nameOf(a.a)} du jour en ${ASPECTS_FR[a.type] ?? a.type} avec ${nameOf(a.b)} natal (orbe ${a.orb.toFixed(1)}°${a.applying ? ', en formation' : ''})`) : ['- Aucun transit serré aujourd’hui']),
+  ].join('\n')
+  return { text, list: asp }
+}
+
+// ---------------------------------------------------------------------
+// Sources : extraits des cours Ki-Tuni (base de connaissances de TEORA)
+// ---------------------------------------------------------------------
+export type Extrait = { cours: string; page: number; texte: string; scanne: boolean }
+
+export async function gatherSources(admin: SupabaseClient, terms: string[], max = 14): Promise<Extrait[]> {
+  const seen = new Set<string>(), out: Extrait[] = []
+  for (const q of [...new Set(terms)]) {
+    const { data } = await admin.rpc('search_kituni', { q, k: 3 })
+    for (const r of (data ?? []) as Array<{ course_title: string; page: number; content: string; scanned: boolean }>) {
+      const key = r.course_title + '#' + r.page
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push({ cours: r.course_title, page: r.page, texte: r.content.replace(/\s+/g, ' ').slice(0, 1500), scanne: r.scanned })
+      if (out.length >= max) return out
+    }
+  }
+  return out
+}
+
+export function termsForSky(sky: Record<string, unknown>): string[] {
+  const bodies = (sky.bodies as Body[]) ?? []
+  const t: string[] = []
+  for (const b of bodies.slice(0, 7)) { if (MPINANZA[b.id]) t.push(MPINANZA[b.id]); if (MVILA[b.sign]) t.push(MVILA[b.sign].luvila) }
+  return t
+}
+
+// ---------------------------------------------------------------------
+// Rédaction par Claude
+// ---------------------------------------------------------------------
+export const MODEL = 'claude-opus-5-5'
+
+export type Reglages = { style_examples: string; consignes: string }
+
+export function systemPrompt(r: Reglages): string {
+  return [
+    'Tu écris, au nom de TEORA (Centre TEORA, Martinique), les messages du « ciel du jour » de l’appli Tulu-Sonmèy.',
+    'Ils s’appuient sur le Ki-Tuni, astrologie kongo enseignée par TEORA. Ton rôle : traduire le ciel du jour en une parole douce, concrète et bienveillante.',
+    '',
+    'Règles impératives :',
+    '- Utilise UNIQUEMENT les significations présentes dans les extraits de cours fournis. N’invente aucune correspondance, aucune règle, aucun sens initiatique. Si les extraits ne disent rien d’utile sur un point, n’en parle pas.',
+    '- Les positions et les aspects sont fournis : ne calcule rien et ne modifie aucune position.',
+    '- Termes Ki-Tuni exacts : Mvila (Ngo, Mpakassa, Zeba…), Mpinanza (Ntangu, Ngonda, Hangia, Kazayu, Kavita, Kizaka, Kimbenza…). Garde l’orthographe des cours.',
+    '- Tutoiement. 60 à 100 mots par message. Pas de titre, pas de liste, pas d’émoji.',
+    '- Aucune prédiction inquiétante (maladie, accident, mort, rupture certaine), aucun conseil médical, financier ou juridique. Invite plutôt à observer, ressentir, pratiquer.',
+    '- Les extraits marqués « scanné » viennent de diapositives reconnues automatiquement : ne t’en sers que si le sens est clair.',
+    '- Pour chaque message, indique les extraits réellement utilisés (titre du cours et page).',
+    r.consignes.trim() ? `\nConsignes de TEORA :\n${r.consignes.trim()}` : '',
+    r.style_examples.trim() ? `\nExemples écrits par TEORA (imite ce ton et cette longueur, pas leur contenu) :\n${r.style_examples.trim()}` : '',
+  ].join('\n')
+}
+
+export function formatSources(s: Extrait[]): string {
+  return s.map((e, i) => `[${i + 1}] « ${e.cours} », page ${e.page}${e.scanne ? ' (scanné)' : ''} :\n${e.texte}`).join('\n\n')
+}
+
+const SOURCE_SCHEMA = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: { cours: { type: 'string' }, page: { type: 'integer' } },
+    required: ['cours', 'page'],
+    additionalProperties: false,
+  },
+}
+
+export const MVILA_SCHEMA = {
+  type: 'object',
+  properties: {
+    messages: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          mvila: { type: 'string', enum: MVILA_KEYS },
+          texte: { type: 'string' },
+          sources: SOURCE_SCHEMA,
+        },
+        required: ['mvila', 'texte', 'sources'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['messages'],
+  additionalProperties: false,
+}
+
+export const PERSONNEL_SCHEMA = {
+  type: 'object',
+  properties: { texte: { type: 'string' }, sources: SOURCE_SCHEMA },
+  required: ['texte', 'sources'],
+  additionalProperties: false,
+}
+
+/** Un appel à Claude, réponse JSON conforme au schéma (sorties structurées) */
+export async function redige<T>(system: string, user: string, schema: Record<string, unknown>): Promise<T> {
+  if (!Deno.env.get('ANTHROPIC_API_KEY')) throw new HttpError(503, 'La clé de l’API Claude n’est pas encore enregistrée (ANTHROPIC_API_KEY).')
+  const client = new Anthropic()
+  let response
+  try {
+    response = await client.beta.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
+      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+      messages: [{ role: 'user', content: user }],
+    })
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError) throw new HttpError(503, 'La clé de l’API Claude est refusée.')
+    if (e instanceof Anthropic.RateLimitError) throw new HttpError(503, 'Limite de l’API Claude atteinte, réessaie plus tard.')
+    if (e instanceof Anthropic.APIError) throw new HttpError(502, `API Claude : ${e.message}`)
+    throw e
+  }
+  if (response.stop_reason === 'refusal') throw new HttpError(502, 'Claude a décliné cette rédaction.')
+  if (response.stop_reason === 'max_tokens') throw new HttpError(502, 'Réponse de Claude incomplète.')
+  const text = response.content.filter((b) => b.type === 'text').map((b) => (b as { text: string }).text).join('')
+  try { return JSON.parse(text) as T } catch { throw new HttpError(502, 'Réponse de Claude illisible.') }
+}

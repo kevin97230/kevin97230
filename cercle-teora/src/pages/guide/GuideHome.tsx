@@ -40,6 +40,7 @@ export default function GuideHome() {
         <Link to="/guide/contenus/nouveau" className="btn-primary">＋ Écrire une poésie / déposer un audio</Link>
         <Link to="/guide/membres" className="btn-ghost">✉︎ Inviter un membre</Link>
         <Link to="/guide/cercle" className="btn-ghost">✍︎ Publier dans le cercle</Link>
+        <Link to="/guide/ciel" className="btn-ghost">☾ Ciel du jour (horoscope)</Link>
         <Link to="/guide/cours" className="btn-ghost">☉ Chercher dans les cours Ki-Tuni</Link>
       </div>
     </Page>

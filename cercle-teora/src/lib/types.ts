@@ -13,6 +13,8 @@ export interface Profile {
   access_ends_at: string | null
   tutoiement: boolean
   consent_at: string | null
+  ciel_mode?: 'aucun' | 'mvila' | 'natal'
+  mvila?: string | null
   guide_note?: string | null
   created_at: string
 }
