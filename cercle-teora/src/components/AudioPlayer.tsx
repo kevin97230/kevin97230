@@ -38,6 +38,7 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
   const [savedPos, setSavedPos] = useState(0)
   const lastSaved = useRef(0)
   const retries = useRef(0)
+  const ended = useRef(false)
   const finished = useRef(onFinished)
   useEffect(() => { finished.current = onFinished }, [onFinished])
 
@@ -45,7 +46,11 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
   useEffect(() => {
     if (!session) return
     supabase.from('playback_progress').select('position_seconds').eq('audio_id', audioId).maybeSingle()
-      .then(({ data }) => { if (data) setSavedPos(Number(data.position_seconds)) })
+      .then(({ data }) => {
+        const pos = data ? Number(data.position_seconds) : 0
+        // Une écoute terminée (ou presque) repart du début
+        setSavedPos(duration && pos >= duration - 15 ? 0 : pos)
+      })
   }, [audioId, session])
 
   const saveProgress = useCallback(async (pos: number) => {
@@ -89,13 +94,16 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
         a.src = await fetchUrl()
         setLoaded(true)
         const pos = fromPos ?? savedPos
+        // Reprise : on lance la lecture tout de suite (c'est elle qui charge le fichier,
+        // le lecteur ne précharge rien) et on se place à la position dès que la durée est connue.
+        // Une position à moins de 15 s de la fin n'est pas reprise : on recommence au début.
         if (pos > 5) {
-          await new Promise<void>((res) => {
-            const onMeta = () => { a.currentTime = pos; a.removeEventListener('loadedmetadata', onMeta); res() }
-            a.addEventListener('loadedmetadata', onMeta)
-          })
+          a.addEventListener('loadedmetadata', () => {
+            if (!isFinite(a.duration) || pos < a.duration - 15) a.currentTime = pos
+          }, { once: true })
         }
       }
+      ended.current = false
       setupMediaSession()
       await a.play()
     } catch {
@@ -126,15 +134,15 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
     if (!a) return
     const onTime = () => {
       setTime(a.currentTime)
-      if (Math.abs(a.currentTime - lastSaved.current) >= 10) void saveProgress(a.currentTime)
+      if (!a.ended && Math.abs(a.currentTime - lastSaved.current) >= 10) void saveProgress(a.currentTime)
       if ('mediaSession' in navigator && a.duration && isFinite(a.duration)) {
         try { navigator.mediaSession.setPositionState({ duration: a.duration, position: a.currentTime, playbackRate: a.playbackRate }) } catch { /* rien */ }
       }
     }
     const onPlay = () => { setPlaying(true); retries.current = 0 }
-    const onPause = () => { setPlaying(false); void saveProgress(a.currentTime) }
+    const onPause = () => { setPlaying(false); if (!a.ended) void saveProgress(a.currentTime) }
     const onMeta = () => { if (isFinite(a.duration)) setTotal(a.duration) }
-    const onEnded = () => { setPlaying(false); void saveProgress(0); setSavedPos(0); finished.current?.() }
+    const onEnded = () => { ended.current = true; setPlaying(false); void saveProgress(0); setSavedPos(0); finished.current?.() }
     a.addEventListener('timeupdate', onTime)
     a.addEventListener('play', onPlay)
     a.addEventListener('pause', onPause)
@@ -154,7 +162,7 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
   // En quittant l'écran : on garde la position
   useEffect(() => () => {
     const a = audioRef.current
-    if (a && a.currentTime > 0) void saveProgress(a.currentTime)
+    if (a && a.currentTime > 0 && !ended.current) void saveProgress(a.currentTime)
   }, [saveProgress])
 
   const toggle = () => {
