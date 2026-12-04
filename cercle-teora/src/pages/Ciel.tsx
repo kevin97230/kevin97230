@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { callFunction, supabase } from '../lib/supabase'
 import { MVILA, MVILA_KEYS } from '../lib/kituni'
+import { CielAujourdhui } from '../components/CielAujourdhui'
+import { MvilaDetail } from '../components/MvilaDetail'
 import { CielCard } from '../components/CielDuJour'
 import { MonTheme } from '../components/MonTheme'
 import { ErrorText, MedicalNotice, Page } from '../components/ui'
@@ -15,6 +17,7 @@ export default function Ciel() {
   const [naissance, setNaissance] = useState<Naissance | null>(null)
   const [mode, setMode] = useState(profile?.ciel_mode ?? 'aucun')
   const [error, setError] = useState('')
+  const [detail, setDetail] = useState<string | null>(null)
   const v = (a: string, b: string) => (tu ? a : b)
 
   useEffect(() => { setMode(profile?.ciel_mode ?? 'aucun') }, [profile?.ciel_mode])
@@ -52,6 +55,7 @@ export default function Ciel() {
   return (
     <Page back="/moi" title="Mon ciel" eyebrow="Le ciel du jour, selon le Ki-Tuni">
       {profile?.ciel_mode && profile.ciel_mode !== 'aucun' && <CielCard withLink={false} />}
+      <CielAujourdhui />
 
       <section className="card space-y-3">
         <p className="eyebrow">{v('Comment veux-tu recevoir ton ciel ?', 'Comment voulez-vous recevoir votre ciel ?')}</p>
@@ -70,17 +74,22 @@ export default function Ciel() {
 
       {mode === 'mvila' && (
         <section className="card">
-          <p className="eyebrow mb-3">{v('Ton Mvila', 'Votre Mvila')}</p>
+          <p className="eyebrow mb-1">{v('Ton Mvila', 'Votre Mvila')}</p>
+          <p className="mb-3 text-xs opacity-60">{v('Touche un Mvila pour découvrir ses repères.', 'Touchez un Mvila pour découvrir ses repères.')}</p>
           <div className="grid grid-cols-2 gap-2">
             {MVILA_KEYS.map((k) => (
-              <button key={k} onClick={() => choisirMvila(k)}
-                className={`rounded-2xl border px-3 py-2 text-left text-sm ${profile?.mvila === k ? 'border-eau-500 bg-eau-50 dark:bg-nuit-800' : 'border-eau-100 dark:border-nuit-800'}`}>
-                <span className="font-poesie text-lg">{MVILA[k].luvila}</span><br />
+              <button key={k} onClick={() => setDetail(detail === k ? null : k)}
+                className={`rounded-2xl border px-3 py-2 text-left text-sm ${profile?.mvila === k ? 'border-eau-500 bg-eau-50 dark:bg-nuit-800' : 'border-eau-100 dark:border-nuit-800'} ${detail === k ? 'ring-2 ring-eau-300' : ''}`}>
+                <span className="font-poesie text-lg">{MVILA[k].luvila}</span>{profile?.mvila === k && <span className="ml-1 text-xs opacity-60">· {v('le tien', 'le vôtre')}</span>}<br />
                 <span className="opacity-70">{MVILA[k].signe} · {MVILA[k].animal}</span><br />
                 <span className="text-xs opacity-50">{MVILA[k].dates}</span>
               </button>
             ))}
           </div>
+          {detail && (
+            <MvilaDetail k={detail} estLeMien={profile?.mvila === detail}
+              onChoisir={async () => { await choisirMvila(detail) }} onFermer={() => setDetail(null)} />
+          )}
         </section>
       )}
 

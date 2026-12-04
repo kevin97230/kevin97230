@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import type { Theme } from '../lib/types'
 import { MedicalNotice, Page, Spinner } from '../components/ui'
 
-/** La méthode Makuku Matato : ses repères, décrits par le guide */
+/** La méthode Makuku Matatu : ses repères, décrits par le guide */
 export default function Methode() {
   const { t, hasAccess } = useAuth()
   const [themes, setThemes] = useState<Theme[] | null>(null)

@@ -6,6 +6,7 @@ import { useToday } from '../lib/daily'
 import { formatDay } from '../lib/dates'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { CielCard } from '../components/CielDuJour'
+import { PoemeDuJour } from '../components/PoemeDuJour'
 import { Empty, MedicalNotice, Page, Spinner } from '../components/ui'
 
 export default function Matin() {
@@ -46,6 +47,8 @@ export default function Matin() {
           </>
         ) : <Empty>{t('matin.empty')}</Empty>}
       </section>
+
+      <PoemeDuJour moment="matin" />
 
       <CielCard />
 

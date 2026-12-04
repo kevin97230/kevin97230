@@ -1,13 +1,13 @@
 // Ciel du jour : calcul des positions, puis rédaction des messages par Claude.
 // Appelée par TEORA (bouton « Préparer ») ou par la tâche planifiée (en-tête x-cron-secret).
 //   { day?: 'AAAA-MM-JJ' (défaut : demain, heure de Martinique),
-//     etapes?: ('ciel'|'mvila'|'natal')[], force?: boolean }
+//     etapes?: ('ciel'|'mvila'|'poesies'|'natal')[], force?: boolean }
 // Les messages personnels sont traités par lots, dans la limite de temps d'une fonction :
 // la réponse indique combien il en reste (rappeler la fonction jusqu'à 0).
 import { adminClient, handler, HttpError, json, requireUser } from '../_shared/utils.ts'
 import {
   calc, describeSky, describeTransits, formatSources, gatherSources, MARTINIQUE, MVILA, MVILA_KEYS,
-  MVILA_SCHEMA, MPINANZA, PERSONNEL_SCHEMA, redige, skyUtc, systemPrompt, termsForSky, type Extrait,
+  MVILA_SCHEMA, MPINANZA, PERSONNEL_SCHEMA, POESIES_SCHEMA, redige, skyUtc, systemPoesie, systemPrompt, termsForSky, type Extrait,
 } from '../_shared/kituni.ts'
 
 const BUDGET_MS = 110_000 // marge sous la limite d'exécution des Edge Functions
@@ -36,7 +36,7 @@ Deno.serve(handler(async (req) => {
 
   const body = await req.json().catch(() => ({}))
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(body.day ?? '')) ? String(body.day) : demainMartinique()
-  const etapes: string[] = Array.isArray(body.etapes) && body.etapes.length ? body.etapes : ['ciel', 'mvila', 'natal']
+  const etapes: string[] = Array.isArray(body.etapes) && body.etapes.length ? body.etapes : ['ciel', 'mvila', 'poesies', 'natal']
   const force = body.force === true
 
   const { data: reglages } = await admin.from('horoscope_settings').select('*').eq('id', 1).single()
@@ -82,7 +82,39 @@ Deno.serve(handler(async (req) => {
     }
   }
 
-  // 3. Les messages personnels (thème natal × ciel du jour)
+  // 3. Les poésies du matin et du soir
+  if (etapes.includes('poesies') && (reglages?.poesies_enabled ?? true)) {
+    const { data: deja } = await admin.from('contents').select('id, generated_slot, published').eq('generated_day', day)
+    if ((deja ?? []).some((c) => c.published) && !force) {
+      rapport.poesies = 'déjà publiées (force: true pour réécrire)'
+    } else {
+      // Poèmes déjà choisis ces 120 derniers jours, pour ne pas se répéter
+      const { data: recents } = await admin.from('contents').select('title').not('generated_day', 'is', null)
+        .gte('generated_day', new Date(Date.parse(day) - 120 * 86400_000).toISOString().slice(0, 10)).neq('generated_day', day)
+      type Poeme = { auteur: string; titre: string; recueil: string; extrait: boolean; texte: string; lien: string }
+      const out = await redige<{ matin: Poeme; soir: Poeme }>(
+        systemPoesie({ style_examples: '', consignes: reglages?.consignes ?? '' }), [
+          `Jour : ${day}. Ciel calculé pour la Martinique à midi.`, '', cielTexte, '',
+          'Choisis le poème du matin et le poème du soir de ce jour.', '',
+          'Déjà choisis (à ne pas reprendre) :', (recents ?? []).map((r) => `- ${r.title}`).join('\n') || '(aucun)',
+        ].join('\n'), POESIES_SCHEMA)
+      const published = Boolean(reglages?.auto_publish_poesies)
+      for (const slot of ['matin', 'soir'] as const) {
+        const p = out[slot]
+        const credit = `— ${p.auteur.trim()}, « ${p.titre.trim()} »${p.recueil.trim() ? `, ${p.recueil.trim()}` : ''}${p.extrait ? ' (extrait)' : ''}`
+        const body = `${p.texte.trim()}\n\n${credit}\n\n${p.lien.trim()}`
+        const row = { kind: 'poesie', title: `${p.titre.trim()} · ${p.auteur.trim()}`, body, in_library: false, published, generated_day: day, generated_slot: slot }
+        const ex = (deja ?? []).find((c) => c.generated_slot === slot)
+        const { error } = ex
+          ? await admin.from('contents').update(row).eq('id', ex.id)
+          : await admin.from('contents').insert(row)
+        if (error) throw new HttpError(500, error.message)
+      }
+      rapport.poesies = `2 poèmes, ${published ? 'publiés' : 'à relire'}`
+    }
+  }
+
+  // 4. Les messages personnels (thème natal × ciel du jour)
   if (etapes.includes('natal')) {
     const { data: membres } = await admin.from('profiles')
       .select('id, tutoiement, role, status, access_ends_at, consent_at, natal_charts(chart), birth_data(utc_datetime, latitude, longitude, tz_name, birth_time)')

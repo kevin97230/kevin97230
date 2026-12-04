@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { useToday } from '../lib/daily'
 import { AudioPlayer } from '../components/AudioPlayer'
+import { PoemeDuJour } from '../components/PoemeDuJour'
 import { Empty, Page, Spinner } from '../components/ui'
 
 export default function Soir() {
@@ -37,6 +38,8 @@ export default function Soir() {
           </>
         ) : <Empty>{t('soir.empty')}</Empty>}
       </section>
+
+      <PoemeDuJour moment="soir" />
 
       <div className="pt-2 text-center">
         {done.soir

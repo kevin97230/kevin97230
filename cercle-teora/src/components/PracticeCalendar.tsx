@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { todayISO } from '../lib/dates'
+import { phaseDuJour, PHASES, PHASE_ORDER } from '../lib/lune'
 
 export interface PracticeDay { day: string; moment: 'matin' | 'soir' }
 
-/** Calendrier doux : des points, jamais de compteur ni de série « cassée » */
+/** Calendrier doux : des points, jamais de compteur ni de série « cassée », et les 8 phases de la Lune */
 export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
   const today = todayISO()
   const [cursor, setCursor] = useState(() => today.slice(0, 7)) // AAAA-MM
@@ -22,6 +23,9 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
   const offset = (first.getUTCDay() + 6) % 7 // lundi = 0
   const label = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first)
 
+  const lunes = useMemo(() => Array.from({ length: daysInMonth }, (_, i) => phaseDuJour(`${cursor}-${String(i + 1).padStart(2, '0')}`)), [cursor, daysInMonth])
+  const principales = lunes.map((p, i) => ({ ...p, jour: i + 1 })).filter((p) => PHASES[p.id].principale)
+
   const move = (n: number) => {
     const d = new Date(Date.UTC(y, mo - 1 + n, 1))
     setCursor(d.toISOString().slice(0, 7))
@@ -32,7 +36,7 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
       <div className="mb-4 flex items-center justify-between">
         <button className="btn-soft !px-3" onClick={() => move(-1)} aria-label="Mois précédent">‹</button>
         <p className="font-poesie text-xl capitalize">{label}</p>
-        <button className="btn-soft !px-3" onClick={() => move(1)} aria-label="Mois suivant" disabled={cursor >= today.slice(0, 7)}>›</button>
+        <button className="btn-soft !px-3" onClick={() => move(1)} aria-label="Mois suivant">›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] opacity-50">
         {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i}>{d}</span>)}
@@ -43,9 +47,13 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
           const iso = `${cursor}-${String(i + 1).padStart(2, '0')}`
           const s = map.get(iso)
           const isToday = iso === today
+          const lune = lunes[i]
+          const ph = PHASES[lune.id]
           return (
-            <div key={iso} className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-sm ${isToday ? 'ring-1 ring-eau-300' : ''} ${s ? 'bg-eau-50 dark:bg-nuit-800' : ''}`}>
-              <span className={iso > today ? 'opacity-30' : ''}>{i + 1}</span>
+            <div key={iso} title={`${ph.nom}${lune.heure ? ' à ' + lune.heure : ''}`}
+              className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-sm ${isToday ? 'ring-1 ring-eau-300' : ''} ${s ? 'bg-eau-50 dark:bg-nuit-800' : ''}`}>
+              <span className={`leading-none ${ph.principale ? 'text-base' : 'text-[11px] opacity-60'}`} aria-label={ph.nom}>{ph.symbole}</span>
+              <span className={iso > today ? 'opacity-40' : ''}>{i + 1}</span>
               <span className="mt-0.5 flex h-1.5 gap-1">
                 {s?.has('matin') && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" title="Matin" />}
                 {s?.has('soir') && <span className="h-1.5 w-1.5 rounded-full bg-eau-500" title="Soir" />}
@@ -54,6 +62,21 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
           )
         })}
       </div>
+      {principales.length > 0 && (
+        <ul className="mt-4 space-y-1 text-sm">
+          {principales.map((p) => (
+            <li key={p.jour} className="flex items-center gap-2">
+              <span className="text-base leading-none">{PHASES[p.id].symbole}</span>
+              <span>{PHASES[p.id].nom}</span>
+              <span className="ml-auto opacity-60">{p.jour} {label.split(' ')[0]} à {p.heure}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-4 grid grid-cols-4 gap-x-2 gap-y-1 text-[11px] opacity-70">
+        {PHASE_ORDER.map((id) => <span key={id} className="flex items-center gap-1"><span className="text-sm leading-none">{PHASES[id].symbole}</span>{PHASES[id].nom}</span>)}
+      </div>
+      <p className="mt-2 text-center text-[11px] opacity-50">Heures de Martinique</p>
       <div className="mt-4 flex justify-center gap-5 text-xs opacity-70">
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-300" /> Matin</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-eau-500" /> Soir</span>

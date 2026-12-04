@@ -10,12 +10,10 @@ export const TIMEZONE = 'America/Martinique'
 
 /** Termes de marque : toujours écrits exactement ainsi. */
 export const BRAND = {
-  methode: 'Makuku Matato',
-  mweloNtangu: 'Mwelo Ntangu',
-  mweloMuNtima: 'Mwelo mu Ntima',
-  mweloLaka: 'Mwelo Laka',
-  mweloMbunzu: 'Mwelo Mbunzu',
-  sambila: 'Sambila',
+  methode: 'Makuku Matatu',
+  mpanzu: 'Mpanzu',
+  nsaku: 'Nsaku',
+  nzinga: 'Nzinga',
 } as const
 
 /** Heures du soir : thème sombre automatique et écran « Soir » mis en avant */

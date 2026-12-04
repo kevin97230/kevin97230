@@ -168,6 +168,23 @@ export function systemPrompt(r: Reglages): string {
   ].join('\n')
 }
 
+export function systemPoesie(r: Reglages): string {
+  return [
+    'Tu choisis, pour TEORA (Centre TEORA, Martinique), les deux poésies du jour de l’appli Tulu-Sonmèy : une pour le matin, une pour le soir.',
+    'Tu ne composes rien : tu choisis de vrais poèmes d’auteurs, en résonance avec le ciel du jour lu en astrologie occidentale (la phase et le signe de la Lune, le signe du Soleil, les aspects marquants) : lumière, mer, vent, aube, nuit, étoiles, élan ou repos.',
+    '',
+    'Règles :',
+    '- Matin : un poème pour le réveil, qui aide à ouvrir et traverser la journée.',
+    '- Soir : un poème pour fermer la journée et entrer dans le monde de la nuit.',
+    '- Uniquement des auteurs du domaine public (morts depuis plus de 70 ans) : par exemple Hugo, Baudelaire, Verlaine, Rimbaud, Nerval, Lamartine, Desbordes-Valmore, Apollinaire, Rilke ou Tagore en traduction ancienne, Rûmî, les haïkistes japonais classiques… Jamais d’auteur récent.',
+    '- Recopie le poème exactement, vers par vers, un vers par ligne, strophes séparées par une ligne vide. Ne choisis que des poèmes que tu connais mot pour mot ; au moindre doute sur un vers, choisis-en un autre, plus célèbre.',
+    '- Si le poème dépasse 30 vers, donne un extrait d’un seul tenant et indique « extrait ».',
+    '- Évite les poèmes sombres (mort, deuil, désespoir) et ne reprends aucun poème de la liste « déjà choisis ».',
+    '- « lien » : une phrase simple et douce (20 à 35 mots, tutoiement) qui relie le poème au ciel du jour, sans jargon ni degrés.',
+    r.consignes.trim() ? `\nConsignes de TEORA :\n${r.consignes.trim()}` : '',
+  ].join('\n')
+}
+
 export function formatSources(s: Extrait[]): string {
   return s.map((e, i) => `[${i + 1}] « ${e.cours} », page ${e.page}${e.scanne ? ' (scanné)' : ''} :\n${e.texte}`).join('\n\n')
 }
@@ -207,6 +224,22 @@ export const PERSONNEL_SCHEMA = {
   type: 'object',
   properties: { texte: { type: 'string' }, sources: SOURCE_SCHEMA },
   required: ['texte', 'sources'],
+  additionalProperties: false,
+}
+
+const POEME = {
+  type: 'object',
+  properties: {
+    auteur: { type: 'string' }, titre: { type: 'string' }, recueil: { type: 'string' },
+    extrait: { type: 'boolean' }, texte: { type: 'string' }, lien: { type: 'string' },
+  },
+  required: ['auteur', 'titre', 'recueil', 'extrait', 'texte', 'lien'],
+  additionalProperties: false,
+}
+export const POESIES_SCHEMA = {
+  type: 'object',
+  properties: { matin: POEME, soir: POEME },
+  required: ['matin', 'soir'],
   additionalProperties: false,
 }
 

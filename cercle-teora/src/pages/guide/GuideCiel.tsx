@@ -6,7 +6,8 @@ import { ErrorText, Page, Spinner } from '../../components/ui'
 type Source = { cours: string; page: number }
 type MsgMvila = { day: string; mvila: string; body: string; sources: Source[]; status: 'brouillon' | 'publie' }
 type MsgPerso = { user_id: string; day: string; body: string; sources: Source[]; status: 'brouillon' | 'publie'; profiles: { display_name: string; email: string } | null }
-type Reglages = { enabled: boolean; auto_publish_mvila: boolean; auto_publish_natal: boolean; style_examples: string; consignes: string }
+type Poeme = { id: string; title: string; body: string; published: boolean; generated_slot: 'matin' | 'soir' }
+type Reglages = { enabled: boolean; auto_publish_mvila: boolean; auto_publish_natal: boolean; poesies_enabled: boolean; auto_publish_poesies: boolean; style_examples: string; consignes: string }
 type Body = { id: string; sign: string; pos_in_sign_dm: string; retrograde?: boolean }
 
 function demain(): string {
@@ -27,30 +28,33 @@ export default function GuideCiel() {
   const [mvila, setMvila] = useState<MsgMvila[]>([])
   const [perso, setPerso] = useState<MsgPerso[]>([])
   const [nbNatal, setNbNatal] = useState(0)
+  const [poemes, setPoemes] = useState<Poeme[]>([])
   const [busy, setBusy] = useState('')
   const [info, setInfo] = useState('')
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const [r, s, m, p, n] = await Promise.all([
+    const [r, s, m, p, n, po] = await Promise.all([
       supabase.from('horoscope_settings').select('*').eq('id', 1).single(),
       supabase.from('daily_sky').select('sky').eq('day', day).maybeSingle(),
       supabase.from('horoscope_mvila').select('*').eq('day', day),
       supabase.from('horoscope_personnel').select('user_id,day,body,sources,status,profiles(display_name,email)').eq('day', day),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('ciel_mode', 'natal'),
+      supabase.from('contents').select('id,title,body,published,generated_slot').eq('generated_day', day),
     ])
     setReglages((r.data as Reglages) ?? null)
     setSky((s.data?.sky as { bodies?: Body[] }) ?? null)
     setMvila(((m.data as MsgMvila[]) ?? []).sort((a, b) => MVILA_KEYS.indexOf(a.mvila) - MVILA_KEYS.indexOf(b.mvila)))
     setPerso((p.data as unknown as MsgPerso[]) ?? [])
     setNbNatal(n.count ?? 0)
+    setPoemes(((po.data as Poeme[]) ?? []).sort((a, b) => a.generated_slot.localeCompare(b.generated_slot)))
   }, [day])
   useEffect(() => { void load() }, [load])
 
   const preparer = async (etapes: string[], force = false) => {
     setBusy(etapes.join('+')); setError(''); setInfo('')
     try {
-      let r = await callFunction<{ natal?: { traites: number; restants: number; erreurs: string[] }; mvila?: string; ciel?: string }>('ciel-du-jour', { day, etapes, force })
+      let r = await callFunction<{ natal?: { traites: number; restants: number; erreurs: string[] }; mvila?: string; ciel?: string; poesies?: string }>('ciel-du-jour', { day, etapes, force })
       // Messages personnels : par lots, jusqu'à ce qu'il n'en reste plus
       let tours = 0
       while (r.natal && r.natal.restants > 0 && r.natal.erreurs.length === 0 && tours < 20) {
@@ -58,7 +62,7 @@ export default function GuideCiel() {
         r = await callFunction('ciel-du-jour', { day, etapes: ['natal'] })
         tours++
       }
-      const parts = [r.ciel && `ciel ${r.ciel}`, r.mvila && `Mvila : ${r.mvila}`, r.natal && `personnels : ${r.natal.traites} écrit(s)`].filter(Boolean)
+      const parts = [r.ciel && `ciel ${r.ciel}`, r.mvila && `Mvila : ${r.mvila}`, r.poesies && `poésies : ${r.poesies}`, r.natal && `personnels : ${r.natal.traites} écrit(s)`].filter(Boolean)
       setInfo(parts.join(' · ') || 'Fait.')
       if (r.natal?.erreurs.length) setError(r.natal.erreurs[0])
     } catch (e) { setError(await messageErreur(e)) }
@@ -75,11 +79,12 @@ export default function GuideCiel() {
     const now = new Date().toISOString()
     await supabase.from('horoscope_mvila').update({ status: 'publie', published_at: now }).eq('day', day).eq('status', 'brouillon')
     await supabase.from('horoscope_personnel').update({ status: 'publie', published_at: now }).eq('day', day).eq('status', 'brouillon')
+    await supabase.from('contents').update({ published: true }).eq('generated_day', day).eq('published', false)
     await load()
   }
 
   if (!reglages) return <Spinner />
-  const brouillons = mvila.filter((m) => m.status === 'brouillon').length + perso.filter((m) => m.status === 'brouillon').length
+  const brouillons = mvila.filter((m) => m.status === 'brouillon').length + perso.filter((m) => m.status === 'brouillon').length + poemes.filter((p) => !p.published).length
 
   return (
     <Page back="/guide" title="Ciel du jour" eyebrow="Horoscope Ki-Tuni">
@@ -88,10 +93,11 @@ export default function GuideCiel() {
           <input className="input mt-1" type="date" value={day} onChange={(e) => setDay(e.target.value)} />
         </label>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" disabled={!!busy} onClick={() => preparer(['ciel', 'mvila', 'natal'])}>
+          <button className="btn-primary" disabled={!!busy} onClick={() => preparer(['ciel', 'mvila', 'poesies', 'natal'])}>
             {busy ? 'Préparation… (jusqu’à quelques minutes)' : 'Préparer ce jour'}
           </button>
           {mvila.length > 0 && <button className="btn-ghost" disabled={!!busy} onClick={() => preparer(['mvila'], true)}>Réécrire les 12 Mvila</button>}
+          {poemes.length > 0 && <button className="btn-ghost" disabled={!!busy} onClick={() => preparer(['poesies'], true)}>Choisir d’autres poèmes</button>}
           {brouillons > 0 && <button className="btn-soft" onClick={publierTout}>Tout publier ({brouillons})</button>}
         </div>
         {info && <p className="text-sm opacity-80">{info}</p>}
@@ -109,6 +115,9 @@ export default function GuideCiel() {
           </ul>
         </section>
       )}
+
+      {poemes.length > 0 && <p className="eyebrow">Poésies du jour</p>}
+      {poemes.map((p) => <PoemeEditable key={p.id} p={p} onSave={(patch) => supabase.from('contents').update(patch).eq('id', p.id).then(load)} />)}
 
       {mvila.length > 0 && <p className="eyebrow">Les 12 Mvila</p>}
       {mvila.map((m) => <MessageEditable key={m.mvila} titre={`${MVILA[m.mvila].luvila} · ${MVILA[m.mvila].signe}`} msg={m}
@@ -131,6 +140,14 @@ export default function GuideCiel() {
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={reglages.auto_publish_natal} onChange={(e) => saveReglages({ auto_publish_natal: e.target.checked })} />
           <span>Publier les messages personnels sans relecture</span>
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={reglages.poesies_enabled} onChange={(e) => saveReglages({ poesies_enabled: e.target.checked })} />
+          <span>Choisir chaque jour un poème d’auteur pour le matin et un pour le soir, en lien avec le ciel (domaine public ; ils s’affichent en plus du programme, dans Matin et Soir)</span>
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={reglages.auto_publish_poesies} onChange={(e) => saveReglages({ auto_publish_poesies: e.target.checked })} />
+          <span>Publier les poèmes sans relecture (déconseillé : vérifie le texte d’abord)</span>
         </label>
         <ZoneTexte label="Exemples de messages écrits par TEORA (Claude imite le ton et la longueur)" value={reglages.style_examples}
           onSave={(t) => saveReglages({ style_examples: t })} />
@@ -164,6 +181,27 @@ function MessageEditable({ titre, msg, onSave }: {
           : { body, status: 'publie', published_at: new Date().toISOString() })}>
           {publie ? 'Retirer' : 'Publier'}
         </button>
+      </div>
+    </article>
+  )
+}
+
+function PoemeEditable({ p, onSave }: { p: Poeme; onSave: (patch: Record<string, unknown>) => unknown }) {
+  const [title, setTitle] = useState(p.title)
+  const [body, setBody] = useState(p.body)
+  useEffect(() => { setTitle(p.title); setBody(p.body) }, [p.title, p.body])
+  const modifie = title !== p.title || body !== p.body
+  return (
+    <article className="card space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm opacity-60">{p.generated_slot === 'matin' ? 'Au réveil' : 'Pour entrer dans la nuit'}</p>
+        <span className={`rounded-full px-2 py-0.5 text-xs ${p.published ? 'bg-eau-100 text-eau-800 dark:bg-nuit-800 dark:text-eau-100' : 'bg-amber-100 text-amber-900'}`}>{p.published ? 'publiée' : 'à relire'}</span>
+      </div>
+      <input className="input font-poesie text-lg" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <textarea className="input min-h-[200px] resize-y text-sm" value={body} onChange={(e) => setBody(e.target.value)} />
+      <div className="flex gap-2">
+        {modifie && <button className="btn-soft" onClick={() => onSave({ title, body })}>Enregistrer</button>}
+        <button className="btn-ghost" onClick={() => onSave(p.published ? { published: false } : { title, body, published: true })}>{p.published ? 'Retirer' : 'Publier'}</button>
       </div>
     </article>
   )
