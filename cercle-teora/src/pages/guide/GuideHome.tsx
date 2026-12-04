@@ -6,7 +6,7 @@ import { CRISIS } from '../../config'
 import { Page } from '../../components/ui'
 
 export default function GuideHome() {
-  const [stats, setStats] = useState({ unread: 0, pending: 0, members: 0, programmed: 0, tonight: 0 })
+  const [stats, setStats] = useState({ unread: 0, pending: 0, members: 0, programmed: 0, tonight: 0, aRelire: 0 })
 
   useEffect(() => {
     const today = todayISO()
@@ -16,8 +16,11 @@ export default function GuideHome() {
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'member'),
       supabase.from('daily_schedule').select('day', { count: 'exact', head: true }).gte('day', today).lte('day', addDays(today, 13)).not('morning_content_id', 'is', null),
       supabase.rpc('veillee_count'),
-    ]).then(([u, p, m, s, v]) => setStats({
+      supabase.from('horoscope_mvila').select('mvila', { count: 'exact', head: true }).gte('day', today).eq('status', 'brouillon'),
+      supabase.from('contents').select('id', { count: 'exact', head: true }).gte('generated_day', today).eq('published', false),
+    ]).then(([u, p, m, s, v, hm, po]) => setStats({
       unread: u.count ?? 0, pending: p.count ?? 0, members: m.count ?? 0, programmed: s.count ?? 0, tonight: (v.data as number) ?? 0,
+      aRelire: (hm.count ?? 0) + (po.count ?? 0),
     }))
   }, [])
 
@@ -33,6 +36,7 @@ export default function GuideHome() {
         <Link to="/guide/ecoute" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.unread}</span><span className="text-sm opacity-70">message(s) à lire</span></Link>
         <Link to="/guide/cercle" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.pending}</span><span className="text-sm opacity-70">témoignage(s) à modérer</span></Link>
         <Link to="/guide/programme" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.programmed}/14</span><span className="text-sm opacity-70">jours programmés à venir</span></Link>
+        {stats.aRelire > 0 && <Link to="/guide/ciel" className={`${tile} col-span-2 ring-2 ring-or-500/60`}><span className="text-3xl font-poesie lining-nums">{stats.aRelire}</span><span className="text-sm opacity-70">message(s) et poème(s) du ciel à relire et publier</span></Link>}
         <Link to="/guide/membres" className={tile}><span className="text-3xl font-poesie lining-nums">{stats.members}</span><span className="text-sm opacity-70">membre(s)</span></Link>
       </div>
       <p className="text-center font-poesie text-lg italic opacity-70">✦ {stats.tonight} membre(s) ont fermé leur journée ce soir</p>

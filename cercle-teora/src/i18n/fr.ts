@@ -7,6 +7,8 @@ type Entry = string | { tu: string; vous: string }
 
 export const fr = {
   // Navigation
+  'nav.accueil': 'Accueil',
+  'nav.ciel': 'Mon ciel',
   'nav.matin': 'Matin',
   'nav.soir': 'Soir',
   'nav.bibliotheque': 'Bibliothèque',

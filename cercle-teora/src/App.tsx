@@ -1,3 +1,4 @@
+import Accueil from './pages/Accueil'
 import { useEffect, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/AuthProvider'
@@ -76,9 +77,6 @@ function Guard({ children, guide }: { children: ReactNode; guide?: boolean }) {
   return <>{children}</>
 }
 
-function Home() {
-  return <Navigate to={isEvening() ? '/soir' : '/matin'} replace />
-}
 
 export default function App() {
   useEveningTheme()
@@ -97,7 +95,7 @@ export default function App() {
       <Route path="/crise" element={<Crise />} />
       <Route path="/confidentialite" element={<Confidentialite />} />
       <Route element={<Guard><Layout /></Guard>}>
-        <Route index element={<Home />} />
+        <Route index element={<Accueil />} />
         <Route path="/acces" element={<AccesClos />} />
         <Route path="/matin" element={<Matin />} />
         <Route path="/soir" element={<Soir />} />
