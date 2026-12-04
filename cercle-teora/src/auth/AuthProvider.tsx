@@ -93,6 +93,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', check) }
   }, [session, evict])
 
+  // Présence : un signal par minute tant que l'appli est ouverte et visible
+  useEffect(() => {
+    if (!session) return
+    const ping = () => { if (document.visibilityState === 'visible') void supabase.rpc('presence_ping') }
+    ping()
+    const interval = window.setInterval(ping, 60 * 1000)
+    document.addEventListener('visibilitychange', ping)
+    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', ping) }
+  }, [session])
+
   const value = useMemo<AuthState>(() => {
     const tu = profile?.tutoiement ?? true
     const isGuide = profile?.role === 'guide'

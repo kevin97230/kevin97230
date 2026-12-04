@@ -1,3 +1,4 @@
+import GuidePresence from './pages/guide/GuidePresence'
 import Accueil from './pages/Accueil'
 import { useEffect, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
@@ -122,6 +123,7 @@ export default function App() {
         <Route path="/guide/ecoute/:memberId" element={<GuideEcouteFil />} />
         <Route path="/guide/cercle" element={<GuideCercle />} />
         <Route path="/guide/cours" element={<GuideCours />} />
+        <Route path="/guide/presence" element={<GuidePresence />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
