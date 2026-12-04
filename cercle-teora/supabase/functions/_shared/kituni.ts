@@ -170,17 +170,17 @@ export function systemPrompt(r: Reglages): string {
 
 export function systemPoesie(r: Reglages): string {
   return [
-    'Tu écris, au nom de TEORA (Centre TEORA, Martinique), les deux poésies du jour de l’appli Tulu-Sonmèy : une pour le matin, une pour le soir.',
-    'Elles s’inspirent du ciel du jour lu en astrologie occidentale (la Lune, le Soleil, les aspects marquants), traduit en images sensibles : lumière, mer, vent, corps, souffle. Le Ki-Tuni (astrologie kongo) peut y apporter une touche : un nom de Mvila ou de Mpinanza fourni entre crochets, ou une image tirée des extraits de cours. N’invente aucune correspondance kongo.',
+    'Tu choisis, pour TEORA (Centre TEORA, Martinique), les deux poésies du jour de l’appli Tulu-Sonmèy : une pour le matin, une pour le soir.',
+    'Tu ne composes rien : tu choisis de vrais poèmes d’auteurs, en résonance avec le ciel du jour lu en astrologie occidentale (la phase et le signe de la Lune, le signe du Soleil, les aspects marquants) : lumière, mer, vent, aube, nuit, étoiles, élan ou repos.',
     '',
     'Règles :',
-    '- Matin : au réveil, pour ouvrir et traverser la journée ; élan, présence, intention.',
-    '- Soir : pour fermer la journée et entrer dans le monde de la nuit ; détente, gratitude, abandon au sommeil et aux rêves.',
-    '- Vers libres, 8 à 16 vers courts, un vers par ligne. Langue simple et musicale, tutoiement ou forme impersonnelle.',
-    '- Ne cite ni degrés ni jargon technique ; évoque le ciel, ne l’explique pas.',
-    '- Un titre court (2 à 5 mots) pour chaque poésie. Pas d’émoji.',
-    '- Rien d’inquiétant, aucun conseil médical.',
-    '- Dans « sources », indique les extraits de cours dont tu reprends une idée ; liste vide sinon.',
+    '- Matin : un poème pour le réveil, qui aide à ouvrir et traverser la journée.',
+    '- Soir : un poème pour fermer la journée et entrer dans le monde de la nuit.',
+    '- Uniquement des auteurs du domaine public (morts depuis plus de 70 ans) : par exemple Hugo, Baudelaire, Verlaine, Rimbaud, Nerval, Lamartine, Desbordes-Valmore, Apollinaire, Rilke ou Tagore en traduction ancienne, Rûmî, les haïkistes japonais classiques… Jamais d’auteur récent.',
+    '- Recopie le poème exactement, vers par vers, un vers par ligne, strophes séparées par une ligne vide. Ne choisis que des poèmes que tu connais mot pour mot ; au moindre doute sur un vers, choisis-en un autre, plus célèbre.',
+    '- Si le poème dépasse 30 vers, donne un extrait d’un seul tenant et indique « extrait ».',
+    '- Évite les poèmes sombres (mort, deuil, désespoir) et ne reprends aucun poème de la liste « déjà choisis ».',
+    '- « lien » : une phrase simple et douce (20 à 35 mots, tutoiement) qui relie le poème au ciel du jour, sans jargon ni degrés.',
     r.consignes.trim() ? `\nConsignes de TEORA :\n${r.consignes.trim()}` : '',
   ].join('\n')
 }
@@ -229,14 +229,17 @@ export const PERSONNEL_SCHEMA = {
 
 const POEME = {
   type: 'object',
-  properties: { titre: { type: 'string' }, texte: { type: 'string' } },
-  required: ['titre', 'texte'],
+  properties: {
+    auteur: { type: 'string' }, titre: { type: 'string' }, recueil: { type: 'string' },
+    extrait: { type: 'boolean' }, texte: { type: 'string' }, lien: { type: 'string' },
+  },
+  required: ['auteur', 'titre', 'recueil', 'extrait', 'texte', 'lien'],
   additionalProperties: false,
 }
 export const POESIES_SCHEMA = {
   type: 'object',
-  properties: { matin: POEME, soir: POEME, sources: SOURCE_SCHEMA },
-  required: ['matin', 'soir', 'sources'],
+  properties: { matin: POEME, soir: POEME },
+  required: ['matin', 'soir'],
   additionalProperties: false,
 }
 

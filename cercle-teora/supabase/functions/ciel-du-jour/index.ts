@@ -88,18 +88,23 @@ Deno.serve(handler(async (req) => {
     if ((deja ?? []).some((c) => c.published) && !force) {
       rapport.poesies = 'déjà publiées (force: true pour réécrire)'
     } else {
-      const pool = await gatherSources(admin, [...termsForSky(sky), 'Lune', 'nuit'], 6)
-      const out = await redige<{ matin: { titre: string; texte: string }; soir: { titre: string; texte: string }; sources: Source[] }>(
+      // Poèmes déjà choisis ces 120 derniers jours, pour ne pas se répéter
+      const { data: recents } = await admin.from('contents').select('title').not('generated_day', 'is', null)
+        .gte('generated_day', new Date(Date.parse(day) - 120 * 86400_000).toISOString().slice(0, 10)).neq('generated_day', day)
+      type Poeme = { auteur: string; titre: string; recueil: string; extrait: boolean; texte: string; lien: string }
+      const out = await redige<{ matin: Poeme; soir: Poeme }>(
         systemPoesie({ style_examples: '', consignes: reglages?.consignes ?? '' }), [
           `Jour : ${day}. Ciel calculé pour la Martinique à midi.`, '', cielTexte, '',
-          'Écris la poésie du matin et la poésie du soir de ce jour.', '',
-          'Extraits des cours Ki-Tuni (touche facultative ; seule source autorisée pour le sens Ki-Tuni) :', formatSources(pool),
+          'Choisis le poème du matin et le poème du soir de ce jour.', '',
+          'Déjà choisis (à ne pas reprendre) :', (recents ?? []).map((r) => `- ${r.title}`).join('\n') || '(aucun)',
         ].join('\n'), POESIES_SCHEMA)
       const published = Boolean(reglages?.auto_publish_poesies)
       const ids: Record<string, string> = {}
       for (const slot of ['matin', 'soir'] as const) {
         const p = out[slot]
-        const row = { kind: 'poesie', title: p.titre.trim(), body: p.texte.trim(), in_library: false, published, generated_day: day, generated_slot: slot }
+        const credit = `— ${p.auteur.trim()}, « ${p.titre.trim()} »${p.recueil.trim() ? `, ${p.recueil.trim()}` : ''}${p.extrait ? ' (extrait)' : ''}`
+        const body = `${p.texte.trim()}\n\n${credit}\n\n${p.lien.trim()}`
+        const row = { kind: 'poesie', title: `${p.titre.trim()} · ${p.auteur.trim()}`, body, in_library: false, published, generated_day: day, generated_slot: slot }
         const ex = (deja ?? []).find((c) => c.generated_slot === slot)
         const { data, error } = ex
           ? await admin.from('contents').update(row).eq('id', ex.id).select('id').single()

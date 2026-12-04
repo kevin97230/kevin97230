@@ -97,7 +97,7 @@ export default function GuideCiel() {
             {busy ? 'Préparation… (jusqu’à quelques minutes)' : 'Préparer ce jour'}
           </button>
           {mvila.length > 0 && <button className="btn-ghost" disabled={!!busy} onClick={() => preparer(['mvila'], true)}>Réécrire les 12 Mvila</button>}
-          {poemes.length > 0 && <button className="btn-ghost" disabled={!!busy} onClick={() => preparer(['poesies'], true)}>Réécrire les poésies</button>}
+          {poemes.length > 0 && <button className="btn-ghost" disabled={!!busy} onClick={() => preparer(['poesies'], true)}>Choisir d’autres poèmes</button>}
           {brouillons > 0 && <button className="btn-soft" onClick={publierTout}>Tout publier ({brouillons})</button>}
         </div>
         {info && <p className="text-sm opacity-80">{info}</p>}
@@ -143,11 +143,11 @@ export default function GuideCiel() {
         </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={reglages.poesies_enabled} onChange={(e) => saveReglages({ poesies_enabled: e.target.checked })} />
-          <span>Écrire chaque jour une poésie du matin et une du soir d’après le ciel (elles prennent place dans le programme du jour si la case est libre)</span>
+          <span>Choisir chaque jour un poème d’auteur pour le matin et un pour le soir, en lien avec le ciel (domaine public ; ils prennent place dans le programme du jour si la case est libre)</span>
         </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={reglages.auto_publish_poesies} onChange={(e) => saveReglages({ auto_publish_poesies: e.target.checked })} />
-          <span>Publier les poésies sans relecture</span>
+          <span>Publier les poèmes sans relecture (déconseillé : vérifie le texte d’abord)</span>
         </label>
         <ZoneTexte label="Exemples de messages écrits par TEORA (Claude imite le ton et la longueur)" value={reglages.style_examples}
           onSave={(t) => saveReglages({ style_examples: t })} />

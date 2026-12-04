@@ -1,4 +1,4 @@
--- Poésies du jour : une le matin, une le soir, rédigées d'après le ciel du jour.
+-- Poésies du jour : un poème d'auteur (domaine public) le matin, un le soir, choisis d'après le ciel du jour.
 alter table public.contents
   add column if not exists generated_day  date,
   add column if not exists generated_slot public.practice_moment;
