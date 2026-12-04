@@ -48,4 +48,29 @@ export const MPINANZA: Record<string, string> = {
   north_node: 'Sukula', south_node: 'Mfuka',
 }
 
+/**
+ * Lexique des Mpinanza (astres) : nom en kikongo et équivalent en français.
+ * Sources : « 04 - Les Mpina-Nza » p.9 (Ntangu à Lukazi, Nto) ; cours 11 p.2 (Nepitu, Nengilu ;
+ * Lukazi, Nepitu et Nengilu = Ba-Mpinanza transpersonnelles) ; cours 13 p.3-4 (Zita-Ngonda : Sukula, Mfuka).
+ */
+export const LEXIQUE_MPINANZA: { id: string; kikongo: string; francais: string; symbole: string; transpersonnelle?: boolean }[] = [
+  { id: 'sun', kikongo: 'Ntangu', francais: 'le Soleil', symbole: '☉' },
+  { id: 'moon', kikongo: 'Ngonda', francais: 'la Lune', symbole: '☽' },
+  { id: 'mercury', kikongo: 'Hangia', francais: 'Mercure', symbole: '☿' },
+  { id: 'venus', kikongo: 'Kazayu', francais: 'Vénus', symbole: '♀' },
+  { id: 'mars', kikongo: 'Kavita', francais: 'Mars', symbole: '♂' },
+  { id: 'jupiter', kikongo: 'Kizaka', francais: 'Jupiter', symbole: '♃' },
+  { id: 'saturn', kikongo: 'Kimbenza', francais: 'Saturne', symbole: '♄' },
+  { id: 'uranus', kikongo: 'Lukazi', francais: 'Uranus', symbole: '♅', transpersonnelle: true },
+  { id: 'neptune', kikongo: 'Nepitu', francais: 'Neptune', symbole: '♆', transpersonnelle: true },
+  { id: 'pluto', kikongo: 'Nengilu', francais: 'Pluton', symbole: '♇', transpersonnelle: true },
+  { id: 'earth', kikongo: 'Nto', francais: 'la Terre', symbole: '♁' },
+]
+
+/** Zita-Ngonda : les nœuds de la Lune (cours 13 p.3-4) */
+export const LEXIQUE_NOEUDS: { id: string; kikongo: string; francais: string; symbole: string; sens: string }[] = [
+  { id: 'north_node', kikongo: 'Sukula', francais: 'le Nœud Nord', symbole: '☊', sens: 'Darma : là où l’on va' },
+  { id: 'south_node', kikongo: 'Mfuka', francais: 'le Nœud Sud', symbole: '☋', sens: 'Karma : d’où l’on vient' },
+]
+
 export interface CielMessage { kind: 'natal' | 'mvila'; day: string; mvila: string | null; body: string; sources: Array<{ cours: string; page: number }> }

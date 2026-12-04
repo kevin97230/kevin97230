@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { MPINANZA, MVILA } from '../lib/kituni'
@@ -37,6 +38,7 @@ export function MonTheme({ userId, heureConnue }: { userId: string; heureConnue:
       </ul>
       {!heureConnue && <p className="mt-3 text-xs opacity-60">Heure de naissance inconnue : ascendant et maisons non affichés.</p>}
       <p className="mt-3 text-xs opacity-60">Calculé avec les éphémérides KI-NTUNI. R = rétrograde.</p>
+      <Link to="/lexique" className="mt-3 block text-sm underline opacity-70">Lexique kikongo – français</Link>
     </section>
   )
 }

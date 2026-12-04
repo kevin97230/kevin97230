@@ -55,6 +55,7 @@ export default function Accueil() {
         <div className="grid grid-cols-2 gap-3">
           <Tuile to="/meditation" icone="❂" titre="Méditation" texte="Le parcours, étape par étape" />
           <Tuile to="/ciel" icone="✦" titre="Mon ciel" texte="Thème natal, ciel du jour, Mvila" />
+          <Tuile to="/lexique" icone="☉" titre="Lexique" texte="Les astres et les Mvila, kikongo – français" />
           <Tuile to="/pratique" icone="◐" titre="Pratique" texte="Calendrier et phases de la Lune" />
           <Tuile to="/journal" icone="✎" titre="Journal" texte={v('Tes réponses, pour toi seul·e', 'Vos réponses, pour vous seul·e')} />
           <Tuile to="/methode" icone="△" titre={BRAND.methode} texte={`${BRAND.mpanzu}, ${BRAND.nsaku}, ${BRAND.nzinga}`} />

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { todayISO } from '../lib/dates'
@@ -32,6 +33,7 @@ export function CielAujourdhui() {
           ))}
         </ul>
       )}
+      <Link to="/lexique" className="mt-3 block text-sm underline opacity-70">Lexique kikongo – français</Link>
     </section>
   )
 }
