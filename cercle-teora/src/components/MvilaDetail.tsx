@@ -44,7 +44,7 @@ export function MvilaDetail({ k, estLeMien, onChoisir, onFermer }: {
       {estLeMien
         ? <p className="text-sm opacity-70">{tu ? 'C’est ton Mvila.' : 'C’est votre Mvila.'}</p>
         : <button className="btn-soft" onClick={() => void onChoisir()}>{tu ? 'C’est mon Mvila' : 'C’est mon Mvila'}</button>}
-      <p className="text-[11px] opacity-50">Repères Ki-Tuni : « Introduction aux 12 Mvila Kongo » et « Les bases de l’analyse des Mvila ».</p>
+      <p className="text-[11px] opacity-50">Source : Ki-Tuni</p>
     </div>
   )
 }
