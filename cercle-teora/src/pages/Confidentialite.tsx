@@ -4,7 +4,7 @@ import { APP_NAME, CENTRE_NAME, RETENTION_YEARS } from '../config'
 
 const CONTACT = 'infocentreteora@gmail.com'
 const ADRESSE = 'Sainte-Marie, Martinique'
-const MAJ = '3 décembre 2026'
+const MAJ = '4 décembre 2026'
 
 function Section({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -46,6 +46,7 @@ export default function Confidentialite() {
             <li><strong>Ton journal</strong> : tes réponses aux questions du matin et du soir. Visible par toi seul·e.</li>
             <li><strong>L’Écoute</strong> : tes messages écrits et vocaux, échangés avec TEORA uniquement.</li>
             <li><strong>Ta pratique</strong> : les jours où tu as pratiqué, les audios écoutés.</li>
+            <li><strong>Ta présence</strong> : si tu es dans l’application en ce moment, et le temps que tu y passes chaque jour (compté seulement quand elle est ouverte à l’écran).</li>
             <li><strong>Le cercle</strong> : les témoignages et commentaires que tu choisis de publier.</li>
             <li><strong>Tes appareils</strong> : deux au maximum, avec un nom (« téléphone », « ordinateur ») et la date de dernière utilisation, pour protéger ton compte.</li>
             <li><strong>Les notifications</strong> (si tu les acceptes) : une adresse technique d’envoi fournie par ton navigateur.</li>
@@ -57,7 +58,7 @@ export default function Confidentialite() {
 
         <Section titre="3. Pourquoi, et sur quelle base">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Te donner accès au cercle et t’accompagner</strong> (compte, contenus, pratique, Écoute) : exécution du service que tu as rejoint.</li>
+            <li><strong>Te donner accès au cercle et t’accompagner</strong> (compte, contenus, pratique, Écoute, présence) : exécution du service que tu as rejoint.</li>
             <li><strong>Les informations intimes</strong> que tu partages (journal, messages, vocaux, témoignages) peuvent révéler des éléments de ta santé, de ta vie intérieure ou de tes convictions. Nous ne les traitons qu’avec ton <strong>consentement explicite</strong>, donné à ton entrée dans {APP_NAME}.</li>
             <li><strong>Le ciel du jour natal</strong> : ton consentement explicite, demandé au moment où tu saisis tes données de naissance.</li>
             <li><strong>La sécurité</strong> (appareils, journaux techniques) : notre intérêt légitime à protéger ton compte et les contenus du cercle.</li>
@@ -69,7 +70,7 @@ export default function Confidentialite() {
         <Section titre="4. Qui peut voir tes données">
           <ul className="list-disc space-y-1 pl-5">
             <li><strong>Toi</strong> : toutes tes données.</li>
-            <li><strong>TEORA</strong> (l’accompagnant du {CENTRE_NAME}) : ton compte, ta pratique, tes messages de L’Écoute, tes témoignages, et ton thème si tu as choisi le ciel natal. <strong>Jamais ton journal.</strong></li>
+            <li><strong>TEORA</strong> (l’accompagnant du {CENTRE_NAME}) : ton compte, ta pratique, ta présence et ton temps de connexion, tes messages de L’Écoute, tes témoignages, et ton thème si tu as choisi le ciel natal. <strong>Jamais ton journal.</strong></li>
             <li><strong>Les autres membres</strong> : uniquement ce que tu publies toi-même dans le cercle, avec le nom que tu as choisi.</li>
           </ul>
           <p>Nous ne transmettons tes données à personne d’autre, sauf obligation légale (demande d’une autorité judiciaire, par exemple).</p>
@@ -93,6 +94,7 @@ export default function Confidentialite() {
             <li><strong>Tant que ton compte existe.</strong> À la fin de ton accès, ton compte est conservé pour que tu puisses retrouver ton journal ; tu peux le supprimer à tout moment.</li>
             <li><strong>Après {RETENTION_YEARS} ans</strong> sans accès actif et sans connexion, ton compte et toutes tes données sont supprimés définitivement.</li>
             <li><strong>Données de naissance et thème</strong> : jusqu’à ce que tu les effaces, ou jusqu’à la suppression de ton compte.</li>
+            <li><strong>Temps de connexion</strong> : un an, puis effacé automatiquement.</li>
             <li><strong>Journaux techniques</strong> : quelques jours à quelques semaines, selon nos hébergeurs.</li>
           </ul>
           <p>Quand tu supprimes ton compte, tout est effacé de notre base. Les copies de sauvegarde de nos hébergeurs disparaissent ensuite automatiquement, au plus tard sous quelques semaines.</p>
