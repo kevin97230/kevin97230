@@ -143,7 +143,7 @@ export default function GuideCiel() {
         </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={reglages.poesies_enabled} onChange={(e) => saveReglages({ poesies_enabled: e.target.checked })} />
-          <span>Choisir chaque jour un poème d’auteur pour le matin et un pour le soir, en lien avec le ciel (domaine public ; ils prennent place dans le programme du jour si la case est libre)</span>
+          <span>Choisir chaque jour un poème d’auteur pour le matin et un pour le soir, en lien avec le ciel (domaine public ; ils s’affichent en plus du programme, dans Matin et Soir)</span>
         </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={reglages.auto_publish_poesies} onChange={(e) => saveReglages({ auto_publish_poesies: e.target.checked })} />
