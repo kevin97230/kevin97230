@@ -168,6 +168,23 @@ export function systemPrompt(r: Reglages): string {
   ].join('\n')
 }
 
+export function systemPoesie(r: Reglages): string {
+  return [
+    'Tu écris, au nom de TEORA (Centre TEORA, Martinique), les deux poésies du jour de l’appli Tulu-Sonmèy : une pour le matin, une pour le soir.',
+    'Elles s’inspirent du ciel du jour lu en astrologie occidentale (la Lune, le Soleil, les aspects marquants), traduit en images sensibles : lumière, mer, vent, corps, souffle. Le Ki-Tuni (astrologie kongo) peut y apporter une touche : un nom de Mvila ou de Mpinanza fourni entre crochets, ou une image tirée des extraits de cours. N’invente aucune correspondance kongo.',
+    '',
+    'Règles :',
+    '- Matin : au réveil, pour ouvrir et traverser la journée ; élan, présence, intention.',
+    '- Soir : pour fermer la journée et entrer dans le monde de la nuit ; détente, gratitude, abandon au sommeil et aux rêves.',
+    '- Vers libres, 8 à 16 vers courts, un vers par ligne. Langue simple et musicale, tutoiement ou forme impersonnelle.',
+    '- Ne cite ni degrés ni jargon technique ; évoque le ciel, ne l’explique pas.',
+    '- Un titre court (2 à 5 mots) pour chaque poésie. Pas d’émoji.',
+    '- Rien d’inquiétant, aucun conseil médical.',
+    '- Dans « sources », indique les extraits de cours dont tu reprends une idée ; liste vide sinon.',
+    r.consignes.trim() ? `\nConsignes de TEORA :\n${r.consignes.trim()}` : '',
+  ].join('\n')
+}
+
 export function formatSources(s: Extrait[]): string {
   return s.map((e, i) => `[${i + 1}] « ${e.cours} », page ${e.page}${e.scanne ? ' (scanné)' : ''} :\n${e.texte}`).join('\n\n')
 }
@@ -207,6 +224,19 @@ export const PERSONNEL_SCHEMA = {
   type: 'object',
   properties: { texte: { type: 'string' }, sources: SOURCE_SCHEMA },
   required: ['texte', 'sources'],
+  additionalProperties: false,
+}
+
+const POEME = {
+  type: 'object',
+  properties: { titre: { type: 'string' }, texte: { type: 'string' } },
+  required: ['titre', 'texte'],
+  additionalProperties: false,
+}
+export const POESIES_SCHEMA = {
+  type: 'object',
+  properties: { matin: POEME, soir: POEME, sources: SOURCE_SCHEMA },
+  required: ['matin', 'soir', 'sources'],
   additionalProperties: false,
 }
 

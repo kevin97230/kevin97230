@@ -1,13 +1,13 @@
 // Ciel du jour : calcul des positions, puis rédaction des messages par Claude.
 // Appelée par TEORA (bouton « Préparer ») ou par la tâche planifiée (en-tête x-cron-secret).
 //   { day?: 'AAAA-MM-JJ' (défaut : demain, heure de Martinique),
-//     etapes?: ('ciel'|'mvila'|'natal')[], force?: boolean }
+//     etapes?: ('ciel'|'mvila'|'poesies'|'natal')[], force?: boolean }
 // Les messages personnels sont traités par lots, dans la limite de temps d'une fonction :
 // la réponse indique combien il en reste (rappeler la fonction jusqu'à 0).
 import { adminClient, handler, HttpError, json, requireUser } from '../_shared/utils.ts'
 import {
   calc, describeSky, describeTransits, formatSources, gatherSources, MARTINIQUE, MVILA, MVILA_KEYS,
-  MVILA_SCHEMA, MPINANZA, PERSONNEL_SCHEMA, redige, skyUtc, systemPrompt, termsForSky, type Extrait,
+  MVILA_SCHEMA, MPINANZA, PERSONNEL_SCHEMA, POESIES_SCHEMA, redige, skyUtc, systemPoesie, systemPrompt, termsForSky, type Extrait,
 } from '../_shared/kituni.ts'
 
 const BUDGET_MS = 110_000 // marge sous la limite d'exécution des Edge Functions
@@ -36,7 +36,7 @@ Deno.serve(handler(async (req) => {
 
   const body = await req.json().catch(() => ({}))
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(body.day ?? '')) ? String(body.day) : demainMartinique()
-  const etapes: string[] = Array.isArray(body.etapes) && body.etapes.length ? body.etapes : ['ciel', 'mvila', 'natal']
+  const etapes: string[] = Array.isArray(body.etapes) && body.etapes.length ? body.etapes : ['ciel', 'mvila', 'poesies', 'natal']
   const force = body.force === true
 
   const { data: reglages } = await admin.from('horoscope_settings').select('*').eq('id', 1).single()
@@ -82,7 +82,45 @@ Deno.serve(handler(async (req) => {
     }
   }
 
-  // 3. Les messages personnels (thème natal × ciel du jour)
+  // 3. Les poésies du matin et du soir
+  if (etapes.includes('poesies') && (reglages?.poesies_enabled ?? true)) {
+    const { data: deja } = await admin.from('contents').select('id, generated_slot, published').eq('generated_day', day)
+    if ((deja ?? []).some((c) => c.published) && !force) {
+      rapport.poesies = 'déjà publiées (force: true pour réécrire)'
+    } else {
+      const pool = await gatherSources(admin, [...termsForSky(sky), 'Lune', 'nuit'], 6)
+      const out = await redige<{ matin: { titre: string; texte: string }; soir: { titre: string; texte: string }; sources: Source[] }>(
+        systemPoesie({ style_examples: '', consignes: reglages?.consignes ?? '' }), [
+          `Jour : ${day}. Ciel calculé pour la Martinique à midi.`, '', cielTexte, '',
+          'Écris la poésie du matin et la poésie du soir de ce jour.', '',
+          'Extraits des cours Ki-Tuni (touche facultative ; seule source autorisée pour le sens Ki-Tuni) :', formatSources(pool),
+        ].join('\n'), POESIES_SCHEMA)
+      const published = Boolean(reglages?.auto_publish_poesies)
+      const ids: Record<string, string> = {}
+      for (const slot of ['matin', 'soir'] as const) {
+        const p = out[slot]
+        const row = { kind: 'poesie', title: p.titre.trim(), body: p.texte.trim(), in_library: false, published, generated_day: day, generated_slot: slot }
+        const ex = (deja ?? []).find((c) => c.generated_slot === slot)
+        const { data, error } = ex
+          ? await admin.from('contents').update(row).eq('id', ex.id).select('id').single()
+          : await admin.from('contents').insert(row).select('id').single()
+        if (error) throw new HttpError(500, error.message)
+        ids[slot] = data.id
+      }
+      // Programme du jour : on ne remplace que les cases vides ou déjà générées
+      const { data: prog } = await admin.from('daily_schedule').select('morning_content_id, evening_content_id').eq('day', day).maybeSingle()
+      const generes = new Set((deja ?? []).map((c) => c.id))
+      const libre = (id: string | null | undefined) => !id || generes.has(id)
+      await admin.from('daily_schedule').upsert({
+        day,
+        morning_content_id: libre(prog?.morning_content_id) ? ids.matin : prog!.morning_content_id,
+        evening_content_id: libre(prog?.evening_content_id) ? ids.soir : prog!.evening_content_id,
+      })
+      rapport.poesies = `2 poésies, ${published ? 'publiées' : 'à relire'}`
+    }
+  }
+
+  // 4. Les messages personnels (thème natal × ciel du jour)
   if (etapes.includes('natal')) {
     const { data: membres } = await admin.from('profiles')
       .select('id, tutoiement, role, status, access_ends_at, consent_at, natal_charts(chart), birth_data(utc_datetime, latitude, longitude, tz_name, birth_time)')

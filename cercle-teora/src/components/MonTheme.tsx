@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { MPINANZA, MVILA } from '../lib/kituni'
+import { ChartWheel, type WheelChart } from './ChartWheel'
 
 type Point = { id?: string; name_fr?: string; sign: string; pos_in_sign_dm: string; house?: number; retrograde?: boolean }
 type Chart = { bodies?: Point[]; nodes?: Point[]; angles?: Record<string, Point> }
@@ -27,7 +28,8 @@ export function MonTheme({ userId, heureConnue }: { userId: string; heureConnue:
   return (
     <section className="card">
       <p className="eyebrow mb-3">Mon thème natal</p>
-      <ul className="text-sm">
+      <ChartWheel chart={chart as unknown as WheelChart} showHouses={heureConnue} title="Roue de mon thème natal" />
+      <ul className="mt-4 text-sm">
         {chart.bodies.map((b) => ligne(b, MPINANZA[b.id ?? ''] ?? b.name_fr ?? ''))}
         {(chart.nodes ?? []).map((n) => ligne(n, MPINANZA[n.id ?? ''] ?? n.name_fr ?? ''))}
         {heureConnue && asc && ligne({ ...asc, name_fr: 'Ascendant' }, 'Ascendant')}
