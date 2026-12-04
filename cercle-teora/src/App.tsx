@@ -41,7 +41,7 @@ function useEveningTheme() {
     const apply = () => {
       const dark = isEvening() || pathname.startsWith('/soir')
       document.documentElement.classList.toggle('dark', dark)
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1210' : '#7fc4b0')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c252a' : '#1d4850')
     }
     apply()
     const id = window.setInterval(apply, 60_000)

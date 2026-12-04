@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -41,6 +42,7 @@ export default function Login() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-12">
+      <Logo className="mb-5 h-20 w-auto self-start" />
       <p className="eyebrow mb-2">{CENTRE_NAME}</p>
       <h1 className="mb-2 text-5xl text-eau-800 dark:text-eau-100">{APP_NAME}</h1>
       <p className="mb-10 font-poesie text-xl italic text-eau-700/80 dark:text-eau-200/70">Le matin j’ouvre, le soir je ferme.</p>

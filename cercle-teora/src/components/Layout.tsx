@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
@@ -38,10 +39,10 @@ export function Layout({ guide }: { guide?: boolean }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="pt-safe sticky top-0 z-20 bg-[#f6fbf9]/85 backdrop-blur dark:bg-nuit-950/85">
+      <header className="pt-safe sticky top-0 z-20 bg-[#f7f4ec]/85 backdrop-blur dark:bg-nuit-950/85">
         <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-3">
-          <Link to={guide ? '/guide' : '/'} className="font-poesie text-xl tracking-wide text-eau-800 dark:text-eau-100">
-            {APP_NAME}{guide && <span className="ml-2 text-sm text-eau-600">· administration</span>}
+          <Link to={guide ? '/guide' : '/'} className="flex items-center gap-2 font-poesie text-xl tracking-wide text-eau-800 dark:text-eau-100">
+            <Logo className="h-6 w-auto" />{APP_NAME}{guide && <span className="ml-2 text-sm text-eau-600">· administration</span>}
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             {isGuide && (
@@ -58,7 +59,7 @@ export function Layout({ guide }: { guide?: boolean }) {
       <Outlet />
 
       {(hasAccess || guide) && (
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-eau-100 bg-[#f6fbf9]/95 backdrop-blur dark:border-nuit-800 dark:bg-nuit-950/95">
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-eau-100 bg-[#f7f4ec]/95 backdrop-blur dark:border-nuit-800 dark:bg-nuit-950/95">
           <div className="mx-auto flex max-w-xl">
             {guide
               ? guideTabs.map((tab) => (
