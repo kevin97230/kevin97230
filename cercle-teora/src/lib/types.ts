@@ -34,6 +34,7 @@ export interface Content {
   theme_id: string | null
   in_library: boolean
   published: boolean
+  parcours_etape?: number | null
   created_at: string
   audio?: AudioAsset | null
   theme?: { id: string; name: string } | null

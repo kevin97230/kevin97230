@@ -24,7 +24,7 @@ export default function GuideContenus() {
             <Link to={`/guide/contenus/${c.id}`} className="card block !p-4">
               <p className="font-poesie text-xl">{c.title}</p>
               <p className="text-xs opacity-60">
-                {KIND_LABEL[c.kind]}{c.theme ? ` · ${c.theme.name}` : ''}
+                {KIND_LABEL[c.kind]}{c.parcours_etape ? ` · Parcours, étape ${c.parcours_etape}` : ''}{c.theme ? ` · ${c.theme.name}` : ''}
                 {c.audio ? ` · 🎧 ${c.audio.duration_seconds ? formatDuration(c.audio.duration_seconds) : 'audio'}` : ''}
                 {!c.published ? ' · brouillon' : ''}{!c.in_library ? ' · hors bibliothèque' : ''}
               </p>

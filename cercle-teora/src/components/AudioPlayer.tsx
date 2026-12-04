@@ -12,6 +12,8 @@ interface Props {
   /** Durée connue (secondes), pour l'affichage avant chargement */
   duration?: number | null
   compact?: boolean
+  /** Appelé quand l'écoute arrive à la fin (validation de la méditation du jour) */
+  onEnded?: () => void
 }
 
 interface SignedAudio { url: string; expires_in: number }
@@ -24,7 +26,7 @@ interface SignedAudio { url: string; expires_in: number }
  *  - lecture écran verrouillé + commandes système (Media Session API)
  *  - si le lien expire en cours d'écoute, il est renouvelé et la lecture reprend
  */
-export function AudioPlayer({ audioId, title, artist, duration, compact }: Props) {
+export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded: onFinished }: Props) {
   const { session, t } = useAuth()
   const audioRef = useRef<HTMLAudioElement>(null)
   const [loaded, setLoaded] = useState(false)
@@ -36,6 +38,8 @@ export function AudioPlayer({ audioId, title, artist, duration, compact }: Props
   const [savedPos, setSavedPos] = useState(0)
   const lastSaved = useRef(0)
   const retries = useRef(0)
+  const finished = useRef(onFinished)
+  useEffect(() => { finished.current = onFinished }, [onFinished])
 
   // Position mémorisée
   useEffect(() => {
@@ -130,7 +134,7 @@ export function AudioPlayer({ audioId, title, artist, duration, compact }: Props
     const onPlay = () => { setPlaying(true); retries.current = 0 }
     const onPause = () => { setPlaying(false); void saveProgress(a.currentTime) }
     const onMeta = () => { if (isFinite(a.duration)) setTotal(a.duration) }
-    const onEnded = () => { setPlaying(false); void saveProgress(0); setSavedPos(0) }
+    const onEnded = () => { setPlaying(false); void saveProgress(0); setSavedPos(0); finished.current?.() }
     a.addEventListener('timeupdate', onTime)
     a.addEventListener('play', onPlay)
     a.addEventListener('pause', onPause)

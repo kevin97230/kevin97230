@@ -37,6 +37,7 @@ export default function GuideContenu() {
   const [newTheme, setNewTheme] = useState('')
   const [inLibrary, setInLibrary] = useState(true)
   const [published, setPublished] = useState(true)
+  const [etape, setEtape] = useState('')
   const [audio, setAudio] = useState<Content['audio']>(null)
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState('')
@@ -50,6 +51,7 @@ export default function GuideContenu() {
       if (c) {
         setKind(c.kind); setTitle(c.title); setBody(c.body); setThemeId(c.theme_id ?? '')
         setInLibrary(c.in_library); setPublished(c.published); setAudio(c.audio ?? null)
+        setEtape(c.parcours_etape ? String(c.parcours_etape) : '')
       }
       setLoading(false)
     })
@@ -81,7 +83,8 @@ export default function GuideContenu() {
       }
 
       setBusy('Enregistrement…')
-      const row = { kind, title: title.trim(), body, theme_id, in_library: inLibrary, published, audio_id }
+      const parcours_etape = kind === 'meditation' && etape ? Number(etape) : null
+      const row = { kind, title: title.trim(), body, theme_id, in_library: inLibrary, published, audio_id, parcours_etape }
       const res = isNew
         ? await supabase.from('contents').insert(row).select('id').single()
         : await supabase.from('contents').update(row).eq('id', id!).select('id').single()
@@ -110,6 +113,18 @@ export default function GuideContenu() {
             {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
           </select>
         </label>
+        {kind === 'meditation' && (
+          <label className="block"><span className="label">Parcours de méditation</span>
+            <select className="input" value={etape} onChange={(e) => setEtape(e.target.value)}>
+              <option value="">— Hors parcours —</option>
+              {Array.from({ length: 8 }, (_, i) => <option key={i + 1} value={i + 1}>Étape {i + 1} (7 jours)</option>)}
+            </select>
+            <span className="mt-1 block text-xs opacity-60">
+              Chaque membre fait cette méditation 7 jours d’affilée ; l’étape suivante s’ouvre ensuite.
+              {' '}Le jour est validé quand l’audio est écouté jusqu’au bout.
+            </span>
+          </label>
+        )}
         <label className="block"><span className="label">Titre</span>
           <input className="input" required value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>

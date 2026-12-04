@@ -7,6 +7,7 @@ import { APP_NAME } from '../config'
 
 const memberTabs = [
   { to: '/', key: 'nav.accueil', icon: '⌂' },
+  { to: '/meditation', key: 'nav.meditation', icon: '❂' },
   { to: '/matin', key: 'nav.matin', icon: '☀︎' },
   { to: '/soir', key: 'nav.soir', icon: '☾' },
   { to: '/ciel', key: 'nav.ciel', icon: '✦' },

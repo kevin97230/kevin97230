@@ -17,6 +17,7 @@ import ContentDetail from './pages/ContentDetail'
 import Ecoute from './pages/Ecoute'
 import Cercle from './pages/Cercle'
 import Pratique from './pages/Pratique'
+import Meditation from './pages/Meditation'
 import Moi from './pages/Moi'
 import Journal from './pages/Journal'
 import Methode from './pages/Methode'
@@ -105,6 +106,7 @@ export default function App() {
         <Route path="/ecoute" element={<Ecoute />} />
         <Route path="/cercle" element={<Cercle />} />
         <Route path="/pratique" element={<Pratique />} />
+        <Route path="/meditation" element={<Meditation />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/methode" element={<Methode />} />
         <Route path="/moi" element={<Moi />} />

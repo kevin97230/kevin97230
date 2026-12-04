@@ -7,10 +7,13 @@ import { PHASES, phaseDuJour } from '../lib/lune'
 import { BRAND } from '../config'
 import { Logo } from '../components/Logo'
 import { CielCard } from '../components/CielDuJour'
+import { ParcoursCard } from '../components/ParcoursCard'
+import { useParcours } from '../lib/parcours'
 
 /** Accueil : le rituel du jour, puis tout ce que contient l'appli, en un coup d'œil */
 export default function Accueil() {
-  const { profile, tu } = useAuth()
+  const { profile, tu, session } = useAuth()
+  const parcours = useParcours(session?.user.id)
   const { day, done } = useToday()
   const v = (a: string, b: string) => (tu ? a : b)
   const soir = isEvening()
@@ -29,6 +32,9 @@ export default function Accueil() {
         </p>
       </section>
 
+      {/* Le parcours de méditation : but premier de l'appli */}
+      <ParcoursCard parcours={parcours} />
+
       {/* Rituel du jour */}
       <section>
         <p className="eyebrow mb-3">{v('Ton rituel du jour', 'Votre rituel du jour')}</p>
@@ -44,6 +50,7 @@ export default function Accueil() {
       <section>
         <p className="eyebrow mb-3">{v('Ton espace', 'Votre espace')}</p>
         <div className="grid grid-cols-2 gap-3">
+          <Tuile to="/meditation" icone="❂" titre="Méditation" texte="Le parcours, étape par étape" />
           <Tuile to="/ciel" icone="✦" titre="Mon ciel" texte="Thème natal, ciel du jour, Mvila" />
           <Tuile to="/pratique" icone="◐" titre="Pratique" texte="Calendrier et phases de la Lune" />
           <Tuile to="/journal" icone="✎" titre="Journal" texte={v('Tes réponses, pour toi seul·e', 'Vos réponses, pour vous seul·e')} />

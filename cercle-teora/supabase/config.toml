@@ -59,3 +59,6 @@ verify_jwt = true
 # Appelée aussi par la tâche planifiée (en-tête x-cron-secret) : l'accès est vérifié dans la fonction
 [functions.ciel-du-jour]
 verify_jwt = false
+
+[functions.rappel-meditation]
+verify_jwt = false
