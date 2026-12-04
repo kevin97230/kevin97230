@@ -42,7 +42,7 @@ export function CielCard({ withLink = true }: { withLink?: boolean }) {
         <>
           <p className="poem mb-3 !text-xl">{msg.body}</p>
           {msg.sources.length > 0 && (
-            <p className="text-xs opacity-60">D’après les cours Ki-Tuni : {msg.sources.map((s) => `${s.cours}, p. ${s.page}`).join(' · ')}</p>
+            <p className="text-xs opacity-60">Source : Ki-Tuni</p>
           )}
         </>
       ) : (
