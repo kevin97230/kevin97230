@@ -96,7 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Présence : un signal par minute tant que l'appli est ouverte et visible
   useEffect(() => {
     if (!session) return
-    const ping = () => { if (document.visibilityState === 'visible') void supabase.rpc('presence_ping') }
+    // .then() est indispensable : sans lui, supabase-js n'envoie jamais la requête
+    const ping = () => { if (document.visibilityState === 'visible') supabase.rpc('presence_ping').then(() => {}, () => {}) }
     ping()
     const interval = window.setInterval(ping, 60 * 1000)
     document.addEventListener('visibilitychange', ping)

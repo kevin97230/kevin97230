@@ -23,7 +23,7 @@ export function useThread(memberId: string | undefined, asGuide: boolean) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ecoute_messages', filter: `member_id=eq.${memberId}` },
         (payload) => {
           setMessages((m) => (m && !m.some((x) => x.id === (payload.new as EcouteMessage).id) ? [...m, payload.new as EcouteMessage] : m))
-          void supabase.rpc('mark_thread_read', { p_member_id: memberId })
+          supabase.rpc('mark_thread_read', { p_member_id: memberId }).then(() => {}, () => {})
         })
       .subscribe()
     return () => { void supabase.removeChannel(ch) }
