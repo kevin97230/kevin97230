@@ -6,11 +6,11 @@ import { supabase } from '../lib/supabase'
 import { APP_NAME } from '../config'
 
 const memberTabs = [
+  { to: '/', key: 'nav.accueil', icon: '⌂' },
   { to: '/matin', key: 'nav.matin', icon: '☀︎' },
   { to: '/soir', key: 'nav.soir', icon: '☾' },
-  { to: '/bibliotheque', key: 'nav.bibliotheque', icon: '❦' },
+  { to: '/ciel', key: 'nav.ciel', icon: '✦' },
   { to: '/ecoute', key: 'nav.ecoute', icon: '◌' },
-  { to: '/cercle', key: 'nav.cercle', icon: '○' },
 ] as const
 
 const guideTabs = [
@@ -35,7 +35,7 @@ export function Layout({ guide }: { guide?: boolean }) {
   }, [pathname, session, isGuide, hasAccess])
 
   const tabCls = ({ isActive }: { isActive: boolean }) =>
-    `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] transition ${isActive ? 'text-eau-700 dark:text-eau-200' : 'text-eau-900/45 dark:text-eau-50/40'}`
+    `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] transition before:absolute before:top-0 before:h-0.5 before:w-8 before:rounded-full ${isActive ? 'font-medium text-eau-800 before:bg-or-500 dark:text-or-300' : 'text-eau-900/45 before:bg-transparent dark:text-eau-50/40'}`
 
   return (
     <div className="min-h-dvh">
@@ -46,12 +46,11 @@ export function Layout({ guide }: { guide?: boolean }) {
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             {isGuide && (
-              <Link to={guide ? '/matin' : '/guide'} className="btn-soft !px-3 !py-1.5">
+              <Link to={guide ? '/' : '/guide'} className="btn-soft !px-3 !py-1.5">
                 {guide ? 'Vue membre' : t('nav.guide')}
               </Link>
             )}
-            {!guide && hasAccess && <NavLink to="/pratique" className="rounded-full px-2 py-1.5 text-eau-700 dark:text-eau-200" aria-label={t('nav.pratique')}>▦</NavLink>}
-            <NavLink to="/moi" className="rounded-full px-2 py-1.5 text-eau-700 dark:text-eau-200" aria-label={t('nav.moi')}>◍</NavLink>
+            <NavLink to="/moi" className="flex items-center gap-1 rounded-full border border-or-500/40 px-3 py-1.5 text-xs text-eau-800 dark:text-or-200" aria-label={t('nav.moi')}>◍ {t('nav.moi')}</NavLink>
           </nav>
         </div>
       </header>
@@ -69,8 +68,8 @@ export function Layout({ guide }: { guide?: boolean }) {
                   </NavLink>
                 ))
               : memberTabs.map((tab) => (
-                  <NavLink key={tab.to} to={tab.to} className={tabCls}>
-                    <span className="text-lg leading-none">{tab.icon}</span>{t(tab.key)}
+                  <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={tabCls}>
+                    <span className="text-xl leading-none">{tab.icon}</span>{t(tab.key)}
                     {tab.to === '/ecoute' && unread > 0 && !isGuide && <Badge n={unread} />}
                   </NavLink>
                 ))}
