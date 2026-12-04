@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { callFunction, supabase } from '../../lib/supabase'
-import { formatDateTime } from '../../lib/dates'
+import { formatDateTime, formatDay } from '../../lib/dates'
 import { ACCESS_LABEL, STATUS_LABEL, type AccessType, type MemberStatus, type Profile } from '../../lib/types'
 import { PracticeCalendar, type PracticeDay } from '../../components/PracticeCalendar'
 import { Page, Spinner } from '../../components/ui'
+import { SeptJours } from '../../components/ParcoursCard'
+import { JOURS_PAR_ETAPE, titreCourt, useParcours } from '../../lib/parcours'
 
 interface Device { id: string; label: string; last_seen_at: string; created_at: string }
 interface Listen { id: string; created_at: string; audio: { title: string } | null }
@@ -16,6 +18,12 @@ export default function GuideMembre() {
   const [devices, setDevices] = useState<Device[]>([])
   const [listens, setListens] = useState<Listen[]>([])
   const [saved, setSaved] = useState('')
+  const parcours = useParcours(id)
+  const [evenements, setEvenements] = useState<{ id: number; day: string; etape: number; kind: string }[]>([])
+  useEffect(() => {
+    supabase.from('parcours_evenements').select('id,day,etape,kind').eq('user_id', id!).order('id', { ascending: false }).limit(20)
+      .then(({ data }) => setEvenements(data ?? []))
+  }, [id, parcours.row])
 
   const load = async () => {
     const [a, b, c, d] = await Promise.all([
@@ -80,9 +88,53 @@ export default function GuideMembre() {
 
       <Link to={`/guide/ecoute/${p.id}`} className="btn-ghost w-full">◌ Ouvrir son fil d’écoute</Link>
 
+      <section className="card space-y-3">
+        <h2 className="text-2xl">Parcours de méditation</h2>
+        {!parcours.row ? (
+          <p className="text-sm opacity-70">Pas encore commencé.</p>
+        ) : (
+          <>
+            <p className="text-sm">
+              Commencé le {formatDay(parcours.row.commence_le)} · <strong>Étape {parcours.etat.etape}</strong>
+              {parcours.etat.meditation ? ` · ${titreCourt(parcours.etat.meditation.title) || parcours.etat.meditation.title}` : ''}
+            </p>
+            {parcours.etat.phase === 'en_cours' ? (
+              <>
+                <SeptJours faits={parcours.etat.faits} faitAujourdhui={parcours.etat.faitAujourdhui} />
+                <p className="text-sm opacity-80">
+                  {parcours.etat.faits} jour{parcours.etat.faits > 1 ? 's' : ''} sur {JOURS_PAR_ETAPE} · aujourd’hui : {parcours.etat.faitAujourdhui ? 'fait ✓' : 'pas encore fait'}
+                </p>
+                {parcours.etat.manques.length > 0 && (
+                  <p className="text-sm text-or-800 dark:text-or-300">
+                    Jour{parcours.etat.manques.length > 1 ? 's' : ''} manqué{parcours.etat.manques.length > 1 ? 's' : ''} dans cette étape : {parcours.etat.manques.map((d) => formatDay(d, { day: 'numeric', month: 'short' })).join(', ')}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-sm opacity-80">
+                {parcours.etat.phase === 'attente' ? `Étape ${parcours.etat.etape - 1} terminée, l’étape ${parcours.etat.etape} s’ouvre demain.`
+                  : parcours.etat.phase === 'prete' ? `Étape ${parcours.etat.etape - 1} terminée, l’étape ${parcours.etat.etape} est ouverte mais pas encore commencée.`
+                  : `Étape ${parcours.etat.etape - 1} terminée. L’étape ${parcours.etat.etape} n’est pas encore publiée.`}
+              </p>
+            )}
+            {evenements.length > 0 && (
+              <ul className="space-y-0.5 text-xs opacity-70">
+                {evenements.map((ev) => (
+                  <li key={ev.id}>{formatDay(ev.day, { day: 'numeric', month: 'short' })} · Étape {ev.etape} {({ commence: 'commencée', terminee: 'terminée', recommencee: 'recommencée au jour 1 (jour manqué)', poursuivie: 'poursuivie malgré un jour manqué' } as Record<string, string>)[ev.kind] ?? ev.kind}</li>
+                ))}
+              </ul>
+            )}
+            <button className="btn-ghost w-full !text-sm" onClick={async () => {
+              if (!window.confirm('Remettre à zéro tout le parcours de ce membre ? Il recommencera à l’étape 1.')) return
+              await supabase.rpc('parcours_reinitialiser', { p_user: p.id }); await parcours.reload()
+            }}>Remettre le parcours à zéro</button>
+          </>
+        )}
+      </section>
+
       <section className="space-y-2">
         <h2 className="text-2xl">Pratique</h2>
-        <PracticeCalendar logs={logs} />
+        <PracticeCalendar logs={logs} meditations={parcours.jours.map((j) => j.day)} manques={parcours.etat.manques} />
       </section>
 
       <section className="card space-y-2">

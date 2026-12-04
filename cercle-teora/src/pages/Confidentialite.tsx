@@ -47,6 +47,7 @@ export default function Confidentialite() {
             <li><strong>L’Écoute</strong> : tes messages écrits et vocaux, échangés avec TEORA uniquement.</li>
             <li><strong>Ta pratique</strong> : les jours où tu as pratiqué, les audios écoutés.</li>
             <li><strong>Ta présence</strong> : si tu es dans l’application en ce moment, et le temps que tu y passes chaque jour (compté seulement quand elle est ouverte à l’écran).</li>
+            <li><strong>Ton parcours de méditation</strong> : l’étape où tu en es, les jours où ta méditation a été faite (écoute jusqu’au bout), et tes choix après un jour manqué.</li>
             <li><strong>Le cercle</strong> : les témoignages et commentaires que tu choisis de publier.</li>
             <li><strong>Tes appareils</strong> : deux au maximum, avec un nom (« téléphone », « ordinateur ») et la date de dernière utilisation, pour protéger ton compte.</li>
             <li><strong>Les notifications</strong> (si tu les acceptes) : une adresse technique d’envoi fournie par ton navigateur.</li>
@@ -70,7 +71,7 @@ export default function Confidentialite() {
         <Section titre="4. Qui peut voir tes données">
           <ul className="list-disc space-y-1 pl-5">
             <li><strong>Toi</strong> : toutes tes données.</li>
-            <li><strong>TEORA</strong> (l’accompagnant du {CENTRE_NAME}) : ton compte, ta pratique, ta présence et ton temps de connexion, tes messages de L’Écoute, tes témoignages, et ton thème si tu as choisi le ciel natal. <strong>Jamais ton journal.</strong></li>
+            <li><strong>TEORA</strong> (l’accompagnant du {CENTRE_NAME}) : ton compte, ta pratique, ton parcours de méditation, ta présence et ton temps de connexion, tes messages de L’Écoute, tes témoignages, et ton thème si tu as choisi le ciel natal. <strong>Jamais ton journal.</strong></li>
             <li><strong>Les autres membres</strong> : uniquement ce que tu publies toi-même dans le cercle, avec le nom que tu as choisi.</li>
           </ul>
           <p>Nous ne transmettons tes données à personne d’autre, sauf obligation légale (demande d’une autorité judiciaire, par exemple).</p>

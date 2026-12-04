@@ -4,8 +4,11 @@ import { phaseDuJour, PHASES, PHASE_ORDER } from '../lib/lune'
 
 export interface PracticeDay { day: string; moment: 'matin' | 'soir' }
 
-/** Calendrier doux : des points, jamais de compteur ni de série « cassée », et les 8 phases de la Lune */
-export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
+/**
+ * Calendrier : matin et soir (points), méditations du parcours (pastille dorée),
+ * jours manqués de l'étape en cours (cercle pointillé), et les 8 phases de la Lune.
+ */
+export function PracticeCalendar({ logs, meditations = [], manques = [] }: { logs: PracticeDay[]; meditations?: string[]; manques?: string[] }) {
   const today = todayISO()
   const [cursor, setCursor] = useState(() => today.slice(0, 7)) // AAAA-MM
   const map = useMemo(() => {
@@ -16,6 +19,9 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
     }
     return m
   }, [logs])
+
+  const medites = useMemo(() => new Set(meditations), [meditations])
+  const manquesSet = useMemo(() => new Set(manques), [manques])
 
   const [y, mo] = cursor.split('-').map(Number)
   const first = new Date(Date.UTC(y, mo - 1, 1))
@@ -49,11 +55,16 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
           const isToday = iso === today
           const lune = lunes[i]
           const ph = PHASES[lune.id]
+          const medite = medites.has(iso)
+          const manque = manquesSet.has(iso)
+          const titre = `${ph.nom}${lune.heure ? ' à ' + lune.heure : ''}${medite ? ' · méditation faite' : manque ? ' · méditation manquée' : ''}`
           return (
-            <div key={iso} title={`${ph.nom}${lune.heure ? ' à ' + lune.heure : ''}`}
-              className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-sm ${isToday ? 'ring-1 ring-eau-300' : ''} ${s ? 'bg-eau-50 dark:bg-nuit-800' : ''}`}>
+            <div key={iso} title={titre}
+              className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-sm ${isToday ? 'ring-1 ring-eau-300' : ''} ${s ? 'bg-eau-50 dark:bg-nuit-800' : ''} ${manque ? 'border border-dashed border-or-600/70' : ''}`}>
               <span className={`leading-none ${ph.principale ? 'text-base' : 'text-[11px] opacity-60'}`} aria-label={ph.nom}>{ph.symbole}</span>
-              <span className={iso > today ? 'opacity-40' : ''}>{i + 1}</span>
+              {medite
+                ? <span className="flex h-5 w-5 items-center justify-center rounded-full bg-or-500 text-[11px] font-medium text-eau-950" aria-label={`${i + 1}, méditation faite`}>{i + 1}</span>
+                : <span className={iso > today ? 'opacity-40' : ''}>{i + 1}</span>}
               <span className="mt-0.5 flex h-1.5 gap-1">
                 {s?.has('matin') && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" title="Matin" />}
                 {s?.has('soir') && <span className="h-1.5 w-1.5 rounded-full bg-eau-500" title="Soir" />}
@@ -81,6 +92,12 @@ export function PracticeCalendar({ logs }: { logs: PracticeDay[] }) {
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-300" /> Matin</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-eau-500" /> Soir</span>
       </div>
+      {(meditations.length > 0 || manques.length > 0) && (
+        <div className="mt-2 flex justify-center gap-5 text-xs opacity-70">
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-or-500" /> Méditation faite</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-md border border-dashed border-or-600" /> Jour manqué</span>
+        </div>
+      )}
     </div>
   )
 }

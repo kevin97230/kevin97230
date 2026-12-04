@@ -240,6 +240,21 @@ Le message du jour apparaît sur la page **Matin** (le message personnel en prio
 
 Le service de calcul gratuit de Render s’endort : le premier calcul peut prendre une minute.
 
+### Parcours de méditation : rappels
+
+Chaque méditation peut porter un numéro d’étape (fiche du contenu → « Parcours de méditation »). Le membre commence quand il le décide ; l’écoute complète valide le jour ; après 7 jours, l’étape suivante s’ouvre le lendemain. Un jour manqué : le membre est prévenu et choisit de recommencer l’étape ou de poursuivre.
+
+Rappels sur le téléphone (membres qui ont activé les notifications) : déployer `rappel-meditation`, puis deux tâches (8 h et 20 h en Martinique = 12 h et 00 h UTC) :
+```sql
+select cron.schedule('rappel-meditation-matin', '0 12 * * *', $$
+  select net.http_post(
+    url := 'https://mqcmgfpwnlyvnyxbytva.supabase.co/functions/v1/rappel-meditation',
+    headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','<MÊME VALEUR QUE CRON_SECRET>'),
+    body := '{"moment":"matin"}'::jsonb, timeout_milliseconds := 60000)
+$$);
+-- idem 'rappel-meditation-soir', '0 0 * * *', body '{"moment":"soir"}'
+```
+
 ## 9. Avant l’ouverture : la check-list
 
 - [ ] **Vérifier les numéros d’urgence** (15, 112, 3114) depuis la Martinique, puis passer `verified: true` dans `src/config.ts`.
