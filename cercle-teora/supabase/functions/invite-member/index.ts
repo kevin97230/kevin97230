@@ -17,6 +17,9 @@ Deno.serve(handler(async (req) => {
 
   // Renvoi : simple email de connexion (lien + code)
   if (body.resend) {
+    // Une adresse invitée mais jamais confirmée ne peut pas recevoir de code : on la confirme d'abord
+    const { data: pid } = await adminClient().from('profiles').select('id').eq('email', email).maybeSingle()
+    if (pid?.id) await adminClient().auth.admin.updateUserById(pid.id, { email_confirm: true })
     const anon = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } })
     const { error } = await anon.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } })
     if (error) throw new HttpError(400, error.message)
@@ -35,6 +38,9 @@ Deno.serve(handler(async (req) => {
   }
 
   const uid = data.user.id
+  // Confirme l'adresse tout de suite : le membre peut se connecter par code
+  // depuis l'appli, même s'il n'ouvre pas le lien de l'email d'invitation.
+  await admin.auth.admin.updateUserById(uid, { email_confirm: true })
   await admin.from('profiles').update({
     display_name: displayName, access_type: accessType, access_ends_at: endsAt, status: 'invited', role: 'member',
   }).eq('id', uid)
