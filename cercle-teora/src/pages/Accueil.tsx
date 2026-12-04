@@ -8,6 +8,7 @@ import { BRAND } from '../config'
 import { Logo } from '../components/Logo'
 import { CielCard } from '../components/CielDuJour'
 import { ParcoursCard } from '../components/ParcoursCard'
+import { BandeauNotifications } from '../components/BandeauNotifications'
 import { useParcours } from '../lib/parcours'
 
 /** Accueil : le rituel du jour, puis tout ce que contient l'appli, en un coup d'œil */
@@ -32,8 +33,10 @@ export default function Accueil() {
         </p>
       </section>
 
+      <BandeauNotifications />
+
       {/* Le parcours de méditation : but premier de l'appli */}
-      <ParcoursCard parcours={parcours} />
+      <ParcoursCard parcours={parcours} sansRappels />
 
       {/* Rituel du jour */}
       <section>

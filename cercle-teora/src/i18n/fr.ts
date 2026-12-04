@@ -159,7 +159,7 @@ export const fr = {
   'moi.tu': 'Tutoiement',
   'moi.vous': 'Vouvoiement',
   'moi.notifications': 'Notifications',
-  'moi.notif_on': 'Recevoir une notification quand TEORA me répond',
+  'moi.notif_on': 'Recevoir les notifications : rappel de méditation, réponses de TEORA, mots du cercle',
   'moi.notif_ios': { tu: 'Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil pour activer les notifications.', vous: 'Sur iPhone, ajoutez d’abord l’appli à l’écran d’accueil pour activer les notifications.' },
   'moi.devices': 'Mes appareils (2 maximum)',
   'moi.this_device': 'cet appareil',

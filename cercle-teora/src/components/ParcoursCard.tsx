@@ -75,7 +75,7 @@ export function RappelsMeditation() {
 }
 
 /** Carte d'accueil : le parcours de méditation, but premier de l'appli */
-export function ParcoursCard({ parcours }: { parcours: Parcours }) {
+export function ParcoursCard({ parcours, sansRappels }: { parcours: Parcours; sansRappels?: boolean }) {
   const { tu } = useAuth()
   const v = (a: string, b: string) => (tu ? a : b)
   const [busy, setBusy] = useState(false)
@@ -144,7 +144,7 @@ export function ParcoursCard({ parcours }: { parcours: Parcours }) {
           </>
         )}
         <ErrorText>{error}</ErrorText>
-        {(e.phase === 'en_cours' || e.phase === 'prete') && <RappelsMeditation />}
+        {!sansRappels && (e.phase === 'en_cours' || e.phase === 'prete') && <RappelsMeditation />}
         <Link to="/meditation" className="block text-center text-xs underline opacity-70">Voir tout le parcours</Link>
       </div>
     </section>
