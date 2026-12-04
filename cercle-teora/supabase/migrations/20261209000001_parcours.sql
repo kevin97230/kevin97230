@@ -205,4 +205,4 @@ end $$;
 
 -- La méditation « Étape 1 · … » déjà publiée devient l'étape 1 du parcours
 update public.contents set parcours_etape = 1
- where kind = 'meditation' and parcours_etape is null and title ~* '^\s*[ée]tape\s*1\b';
+ where kind = 'meditation' and parcours_etape is null and title ~* '^\s*[ée]tape\s*1\y';
