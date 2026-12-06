@@ -39,6 +39,9 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
   const lastSaved = useRef(0)
   const retries = useRef(0)
   const ended = useRef(false)
+  // Écoute arrivée au bout : certains téléphones s'arrêtent une ou deux secondes avant la fin
+  // sans émettre « ended ». On considère l'écoute terminée à 5 s de la fin.
+  const complete = useRef(false)
   const finished = useRef(onFinished)
   useEffect(() => { finished.current = onFinished }, [onFinished])
 
@@ -134,15 +137,25 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
     if (!a) return
     const onTime = () => {
       setTime(a.currentTime)
+      const d = isFinite(a.duration) && a.duration > 0 ? a.duration : (duration ?? 0)
+      if (d > 30 && !complete.current && a.currentTime >= d - 5) { complete.current = true; void saveProgress(0); setSavedPos(0); finished.current?.() }
+      if (complete.current) return
       if (!a.ended && Math.abs(a.currentTime - lastSaved.current) >= 10) void saveProgress(a.currentTime)
       if ('mediaSession' in navigator && a.duration && isFinite(a.duration)) {
         try { navigator.mediaSession.setPositionState({ duration: a.duration, position: a.currentTime, playbackRate: a.playbackRate }) } catch { /* rien */ }
       }
     }
-    const onPlay = () => { setPlaying(true); retries.current = 0 }
-    const onPause = () => { setPlaying(false); if (!a.ended) void saveProgress(a.currentTime) }
+    const onPlay = () => {
+      setPlaying(true); retries.current = 0
+      const d = isFinite(a.duration) && a.duration > 0 ? a.duration : (duration ?? 0)
+      if (!d || a.currentTime < d - 5) complete.current = false
+    }
+    const onPause = () => { setPlaying(false); if (!a.ended && !complete.current) void saveProgress(a.currentTime) }
     const onMeta = () => { if (isFinite(a.duration)) setTotal(a.duration) }
-    const onEnded = () => { ended.current = true; setPlaying(false); void saveProgress(0); setSavedPos(0); finished.current?.() }
+    const onEnded = () => {
+      ended.current = true; setPlaying(false); void saveProgress(0); setSavedPos(0)
+      if (!complete.current) { complete.current = true; finished.current?.() }
+    }
     a.addEventListener('timeupdate', onTime)
     a.addEventListener('play', onPlay)
     a.addEventListener('pause', onPause)
@@ -157,12 +170,12 @@ export function AudioPlayer({ audioId, title, artist, duration, compact, onEnded
       a.removeEventListener('ended', onEnded)
       a.removeEventListener('error', onError)
     }
-  }, [saveProgress, onError])
+  }, [saveProgress, onError, duration])
 
   // En quittant l'écran : on garde la position
   useEffect(() => () => {
     const a = audioRef.current
-    if (a && a.currentTime > 0 && !ended.current) void saveProgress(a.currentTime)
+    if (a && a.currentTime > 0 && !ended.current && !complete.current) void saveProgress(a.currentTime)
   }, [saveProgress])
 
   const toggle = () => {
