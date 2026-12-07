@@ -4,6 +4,9 @@
 //     etapes?: ('ciel'|'mvila'|'poesies'|'natal')[], force?: boolean }
 // Les messages personnels sont traités par lots, dans la limite de temps d'une fonction :
 // la réponse indique combien il en reste (rappeler la fonction jusqu'à 0).
+// Appelée par la tâche planifiée, la fonction se relance d'elle-même tant qu'il reste
+// des messages personnels à écrire (5 relances au plus) : chaque relance répond tout de suite
+// et travaille en arrière-plan.
 import { adminClient, handler, HttpError, json, requireUser } from '../_shared/utils.ts'
 import {
   calc, describeSky, describeTransits, formatSources, gatherSources, MARTINIQUE, MVILA, MVILA_KEYS,
@@ -11,6 +14,25 @@ import {
 } from '../_shared/kituni.ts'
 
 const BUDGET_MS = 110_000 // marge sous la limite d'exécution des Edge Functions
+const RELANCES_MAX = 5
+
+type Runtime = { waitUntil(p: Promise<unknown>): void }
+const runtime = (globalThis as unknown as { EdgeRuntime?: Runtime }).EdgeRuntime
+
+/** Relance la fonction pour les messages personnels restants (la relance répond aussitôt) */
+async function relancer(day: string, n: number, secret: string) {
+  const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/ciel-du-jour`
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-cron-secret': secret },
+      body: JSON.stringify({ day, etapes: ['natal'], relance: n }),
+    })
+    await r.body?.cancel()
+  } catch (e) {
+    console.error('relance impossible', e)
+  }
+}
 
 function demainMartinique(): string {
   const now = new Date(Date.now() - 4 * 3600_000 + 24 * 3600_000) // UTC-4, +1 jour
@@ -35,12 +57,23 @@ Deno.serve(handler(async (req) => {
   }
 
   const body = await req.json().catch(() => ({}))
+  const relance = viaCron && Number.isInteger(body.relance) ? Number(body.relance) : 0
+
+  // Relance : on répond tout de suite et on écrit les messages en arrière-plan
+  if (relance > 0 && runtime) {
+    runtime.waitUntil(preparer(admin, body, true, Date.now(), relance).catch((e) => console.error("relance", e)))
+    return json({ relance, accepte: true }, 202)
+  }
+  return json(await preparer(admin, body, viaCron, started, relance))
+}))
+
+async function preparer(admin: ReturnType<typeof adminClient>, body: Record<string, unknown>, viaCron: boolean, started: number, relance: number) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(body.day ?? '')) ? String(body.day) : demainMartinique()
   const etapes: string[] = Array.isArray(body.etapes) && body.etapes.length ? body.etapes : ['ciel', 'mvila', 'poesies', 'natal']
   const force = body.force === true
 
   const { data: reglages } = await admin.from('horoscope_settings').select('*').eq('id', 1).single()
-  if (viaCron && !reglages?.enabled) return json({ day, ignore: 'Rédaction automatique désactivée par TEORA.' })
+  if (viaCron && !reglages?.enabled) return { day, ignore: 'Rédaction automatique désactivée par TEORA.' }
   const system = systemPrompt({ style_examples: reglages?.style_examples ?? '', consignes: reglages?.consignes ?? '' })
   const rapport: Record<string, unknown> = { day }
 
@@ -161,8 +194,15 @@ Deno.serve(handler(async (req) => {
         if (e instanceof HttpError && e.status === 503) break // clé ou moteur absent : inutile d'insister
       }
     }
-    rapport.natal = { traites: faitsIci, restants: Math.max(0, aFaire.length - faitsIci - erreurs.length), erreurs }
+    const restants = Math.max(0, aFaire.length - faitsIci - erreurs.length)
+    rapport.natal = { traites: faitsIci, restants, erreurs }
+    // Tâche planifiée : s'il en reste, la fonction se relance (seulement si ce passage a avancé)
+    const secret = Deno.env.get('CRON_SECRET')
+    if (viaCron && secret && restants > 0 && faitsIci > 0 && relance < RELANCES_MAX) {
+      await relancer(day, relance + 1, secret)
+      rapport.relance = relance + 1
+    }
   }
 
-  return json(rapport)
-}))
+  return rapport
+}
