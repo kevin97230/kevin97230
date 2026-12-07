@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { callFunction, supabase } from '../../lib/supabase'
 import { MPINANZA, MVILA, MVILA_KEYS } from '../../lib/kituni'
 import { ErrorText, Page, Spinner } from '../../components/ui'
+import { addDays, formatDay, todayISO } from '../../lib/dates'
+import { TIMEZONE } from '../../config'
 
 type Source = { cours: string; page: number }
 type MsgMvila = { day: string; mvila: string; body: string; sources: Source[]; status: 'brouillon' | 'publie' }
@@ -10,8 +12,10 @@ type Poeme = { id: string; title: string; body: string; published: boolean; gene
 type Reglages = { enabled: boolean; auto_publish_mvila: boolean; auto_publish_natal: boolean; poesies_enabled: boolean; auto_publish_poesies: boolean; style_examples: string; consignes: string }
 type Body = { id: string; sign: string; pos_in_sign_dm: string; retrograde?: boolean }
 
-function demain(): string {
-  return new Date(Date.now() - 4 * 3600_000 + 24 * 3600_000).toISOString().slice(0, 10)
+/** Jour proposé par défaut : le lendemain, sauf en pleine nuit (avant 6 h) où l'on prépare encore la journée qui commence */
+function jourParDefaut(): string {
+  const heure = Number(new Intl.DateTimeFormat('en-GB', { timeZone: TIMEZONE, hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).find((x) => x.type === 'hour')?.value ?? 12)
+  return heure < 6 ? todayISO() : addDays(todayISO(), 1)
 }
 
 async function messageErreur(e: unknown): Promise<string> {
@@ -22,7 +26,7 @@ async function messageErreur(e: unknown): Promise<string> {
 
 /** Ciel du jour : préparer, relire et publier les messages */
 export default function GuideCiel() {
-  const [day, setDay] = useState(demain())
+  const [day, setDay] = useState(jourParDefaut())
   const [reglages, setReglages] = useState<Reglages | null>(null)
   const [sky, setSky] = useState<{ bodies?: Body[] } | null>(null)
   const [mvila, setMvila] = useState<MsgMvila[]>([])
@@ -92,6 +96,14 @@ export default function GuideCiel() {
         <label className="block text-sm">Jour
           <input className="input mt-1" type="date" value={day} onChange={(e) => setDay(e.target.value)} />
         </label>
+        <div className="flex gap-2">
+          <button type="button" className={day === todayISO() ? 'btn-primary !px-3 !py-1.5 !text-xs' : 'btn-soft !px-3 !py-1.5 !text-xs'} onClick={() => setDay(todayISO())}>Aujourd’hui</button>
+          <button type="button" className={day === addDays(todayISO(), 1) ? 'btn-primary !px-3 !py-1.5 !text-xs' : 'btn-soft !px-3 !py-1.5 !text-xs'} onClick={() => setDay(addDays(todayISO(), 1))}>Demain</button>
+        </div>
+        <p className="rounded-2xl bg-or-100/60 px-4 py-2 text-sm text-eau-900 dark:bg-nuit-800 dark:text-or-100">
+          Ce que tu prépares ici paraît le <strong>{formatDay(day)}</strong>
+          {day === todayISO() ? ' (aujourd’hui)' : day === addDays(todayISO(), 1) ? ' (demain)' : ''}.
+        </p>
         <div className="flex flex-wrap gap-2">
           <button className="btn-primary" disabled={!!busy} onClick={() => preparer(['ciel', 'mvila', 'poesies', 'natal'])}>
             {busy ? 'Préparation… (jusqu’à quelques minutes)' : 'Préparer ce jour'}
