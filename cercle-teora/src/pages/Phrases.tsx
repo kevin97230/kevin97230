@@ -3,15 +3,23 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { detresse } from '../lib/detresse'
-import { chargerFiche, ErreurAccompagnant, ETAPES, parler, type Bloc, type Fiche, type MessageApi } from '../lib/phrases'
+import {
+  avancement, chargerFiche, effacerBrouillon, ecrireBrouillon, enregistrerFiche, ErreurAccompagnant, ETAPES,
+  ficheComplete, ficheDepuis, lireBrouillon, parler, sansEnCours, type Bloc, type Brouillon, type Fiche, type MessageApi,
+} from '../lib/phrases'
 import { EncartUrgence } from '../components/EncartUrgence'
 import { ErrorText, Page, Spinner } from '../components/ui'
 
 type Bulle = { role: 'membre' | 'accompagnant'; texte: string; formulations?: string[]; etape?: number }
+type Choix = { etape: number; texte: string }
 
 const CLE_ARRET = 'teora-phrases-arret'
 
-/** « Mes phrases de méditation » : accord, puis conversation guidée avec l'accompagnant (étape 2 du parcours) */
+/**
+ * « Mes phrases de méditation » : accord, puis conversation guidée avec l'accompagnant (étape 2 du parcours).
+ * Le membre prend le temps qu'il veut : la phrase choisie reste dans un encadré jusqu'à ce qu'il la garde.
+ * Chaque phrase gardée est conservée sur le téléphone ; la fiche s'enregistre dans le compte quand les cinq sont prêtes.
+ */
 export default function Phrases() {
   const { profile, tu, refreshProfile } = useAuth()
   const v = (a: string, b: string) => (tu ? a : b)
@@ -26,19 +34,45 @@ export default function Phrases() {
   const [bulles, setBulles] = useState<Bulle[]>([])
   const [saisie, setSaisie] = useState('')
   const [etape, setEtape] = useState(1)
-  const [fiche, setFiche] = useState<Fiche | null>(null)
   const [restants, setRestants] = useState<number | null>(null)
   const [arret, setArret] = useState(() => { try { return sessionStorage.getItem(CLE_ARRET) === '1' } catch { return false } })
+
+  // Phrases gardées (sur ce téléphone), phrase en cours de réflexion, fin de l'exercice
+  const [brouillon, setBrouillon] = useState<Brouillon>({ phrases: {} })
+  const brouillonRef = useRef<Brouillon>(brouillon)
+  const [choix, setChoix] = useState<Choix | null>(null)
+  const [fiche, setFiche] = useState<Fiche | null>(null)
+  const [enregistree, setEnregistree] = useState(false)
   const finRef = useRef<HTMLDivElement>(null)
+  const choixRef = useRef<HTMLDivElement>(null)
+
+  const userId = profile?.id
 
   useEffect(() => {
     supabase.rpc('phrases_accompagnant_ouvert').then(({ data }) => setOuvert(Boolean(data)), () => setOuvert(false))
     chargerFiche().then((f) => setAUneFiche(Boolean(f)), () => undefined)
   }, [])
-  useEffect(() => { finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [bulles, fiche])
+
+  // Reprendre les phrases déjà gardées sur ce téléphone
+  useEffect(() => {
+    if (!userId) return
+    const b = lireBrouillon(userId)
+    brouillonRef.current = b
+    setBrouillon(b)
+    setEtape(avancement(b).prochaine ?? ETAPES.length)
+  }, [userId])
+
+  useEffect(() => { finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [bulles, fiche, enregistree])
+
+  const majBrouillon = (b: Brouillon) => {
+    brouillonRef.current = b
+    setBrouillon(b)
+    if (userId) ecrireBrouillon(userId, b)
+  }
 
   const arreter = () => {
     setArret(true)
+    setChoix(null)
     try { sessionStorage.setItem(CLE_ARRET, '1') } catch { /* rien */ }
   }
 
@@ -71,7 +105,8 @@ export default function Phrases() {
           <p className="eyebrow pt-1">Ce qui est enregistré</p>
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li><strong>La conversation n’est jamais enregistrée.</strong> {v('Elle disparaît quand tu quittes l’écran.', 'Elle disparaît quand vous quittez l’écran.')}</li>
-            <li>{v('Seule ta fiche est conservée (l’émotion, ses états d’esprit et tes cinq phrases), et seulement quand tu appuies sur « Enregistrer ma fiche ».', 'Seule votre fiche est conservée (l’émotion, ses états d’esprit et vos cinq phrases), et seulement quand vous appuyez sur « Enregistrer ma fiche ».')}</li>
+            <li>{v('Chaque phrase que tu gardes reste sur ton téléphone, pour que rien ne se perde si tu quittes l’écran. Quand tes cinq phrases sont prêtes, ta fiche (l’émotion, ses états d’esprit et tes cinq phrases) est enregistrée dans ton compte.',
+              'Chaque phrase que vous gardez reste sur votre téléphone, pour que rien ne se perde si vous quittez l’écran. Quand vos cinq phrases sont prêtes, votre fiche (l’émotion, ses états d’esprit et vos cinq phrases) est enregistrée dans votre compte.')}</li>
             <li>{v('Ta fiche n’est visible que par toi, pas même par TEORA. Tu peux la modifier ou la supprimer à tout moment.', 'Votre fiche n’est visible que par vous, pas même par TEORA. Vous pouvez la modifier ou la supprimer à tout moment.')}</li>
             <li>{v('Pour te répondre, l’accompagnant (Claude, de la société Anthropic) reçoit tes messages, sans ton nom ni ton email.', 'Pour vous répondre, l’accompagnant (Claude, de la société Anthropic) reçoit vos messages, sans votre nom ni votre email.')}</li>
           </ul>
@@ -82,6 +117,23 @@ export default function Phrases() {
         </div>
       </Page>
     )
+  }
+
+  /** Fin de l'exercice : la fiche s'enregistre d'elle-même quand elle est complète */
+  const recevoirFiche = async (proposee: Fiche) => {
+    const b = brouillonRef.current
+    majBrouillon({ ...b, emotion: proposee.emotion || b.emotion, etats_esprit: proposee.etats_esprit.length ? proposee.etats_esprit : b.etats_esprit })
+    const f = ficheDepuis(brouillonRef.current, proposee)
+    setFiche(f)
+    if (!userId || !ficheComplete(f)) return
+    try {
+      await enregistrerFiche(userId, f)
+      effacerBrouillon(userId)
+      setEnregistree(true)
+      setAUneFiche(true)
+    } catch {
+      // L'enregistrement automatique a échoué : le membre l'enregistre lui-même depuis sa fiche
+    }
   }
 
   const envoyer = async (texte: string) => {
@@ -107,7 +159,7 @@ export default function Phrases() {
       await parler(historique, (e) => {
         if (e.type === 'texte') majDerniere((b) => ({ ...b, texte: b.texte + e.delta }))
         else if (e.type === 'formulations') { setEtape(e.etape); majDerniere((b) => ({ ...b, formulations: e.formulations, etape: e.etape })) }
-        else if (e.type === 'fiche') setFiche(e.fiche)
+        else if (e.type === 'fiche') void recevoirFiche(e.fiche)
         else if (e.type === 'fin') { setApi([...historique, { role: 'assistant', content: e.content }]); setRestants(e.restants) }
         else if (e.type === 'detresse') { setBulles((b) => b.slice(0, -1)); arreter() }
         else if (e.type === 'erreur') setError(e.message)
@@ -127,7 +179,63 @@ export default function Phrases() {
     }
   }
 
+  /** Le membre choisit une proposition (ou écrit la sienne) : elle reste affichée, il prend son temps */
+  const choisir = (c: Choix) => {
+    setChoix(c)
+    majBrouillon({ ...brouillonRef.current, enCours: c })
+    setTimeout(() => choixRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+  }
+  const modifierChoix = (texte: string) => {
+    if (!choix) return
+    const c = { ...choix, texte }
+    setChoix(c)
+    majBrouillon({ ...brouillonRef.current, enCours: c })
+  }
+  const fermerChoix = () => {
+    setChoix(null)
+    majBrouillon(sansEnCours(brouillonRef.current))
+  }
+
+  /** Le membre garde sa phrase : elle est conservée tout de suite, puis l'accompagnant passe à la suite */
+  const garder = async () => {
+    if (!choix || busy) return
+    const texte = choix.texte.trim()
+    if (!texte) return
+    if (detresse(texte)) { fermerChoix(); arreter(); return }
+    const s = ETAPES[choix.etape - 1]
+    if (!s) return
+    const reste = sansEnCours(brouillonRef.current)
+    const b: Brouillon = { ...reste, phrases: { ...reste.phrases, [s.cle]: texte } }
+    majBrouillon(b)
+    setChoix(null)
+    const suivante = avancement(b).prochaine
+    if (suivante) setEtape(suivante)
+    await envoyer(`Je garde cette phrase pour l’étape ${choix.etape} (${s.nom}) : « ${texte} »`)
+  }
+
+  const { gardees, prochaine } = avancement(brouillon)
+
+  const reprendre = () => {
+    const deja = ETAPES.filter((s) => brouillon.phrases[s.cle]?.trim())
+      .map((s) => `- ${s.nom} : « ${brouillon.phrases[s.cle]!.trim()} »`).join('\n')
+    if (brouillon.enCours) setChoix(brouillon.enCours)
+    if (prochaine) {
+      setEtape(prochaine)
+      void envoyer(`Bonjour, je reprends la préparation de mes phrases. J’ai déjà gardé :\n${deja}\nReprenons à l’étape ${prochaine} (${ETAPES[prochaine - 1].nom}).`)
+    }
+  }
+
+  const toutRecommencer = () => {
+    if (!window.confirm(v('Effacer les phrases déjà gardées et tout recommencer ?', 'Effacer les phrases déjà gardées et tout recommencer ?'))) return
+    if (userId) effacerBrouillon(userId)
+    brouillonRef.current = { phrases: {} }
+    setBrouillon({ phrases: {} })
+    setChoix(null)
+    setEtape(1)
+  }
+
   const nomEtape = ETAPES[etape - 1]?.nom ?? ''
+  const debut = bulles.length === 0 && !arret && !enregistree
 
   return (
     <Page back="/meditation" eyebrow="Semaine 2 · avec l’accompagnant" title="Mes phrases de méditation">
@@ -139,19 +247,58 @@ export default function Phrases() {
           {aUneFiche && <Link to="/phrases/fiche" className="text-xs underline opacity-70">Ma fiche</Link>}
         </div>
         <div className="flex gap-1.5" aria-hidden>
-          {ETAPES.map((s, i) => <span key={s.cle} className={`h-1.5 flex-1 rounded-full ${i < etape ? 'bg-or-500' : 'bg-eau-100 dark:bg-nuit-800'}`} />)}
+          {ETAPES.map((s, i) => (
+            <span key={s.cle} className={`h-1.5 flex-1 rounded-full ${brouillon.phrases[s.cle]?.trim() || enregistree ? 'bg-or-500' : i === etape - 1 ? 'bg-or-500/40' : 'bg-eau-100 dark:bg-nuit-800'}`} />
+          ))}
         </div>
         <p className="text-xs opacity-65">{ETAPES[etape - 1]?.aide}</p>
       </div>
 
+      {/* Les phrases déjà gardées : elles restent sous les yeux du membre */}
+      {gardees > 0 && !enregistree && (
+        <section className="card space-y-3 !p-4">
+          <p className="eyebrow">{v('Mes phrases gardées', 'Mes phrases gardées')} · {gardees}/5</p>
+          <ol className="space-y-2">
+            {ETAPES.map((s, i) => {
+              const p = brouillon.phrases[s.cle]?.trim()
+              return (
+                <li key={s.cle} className={`text-sm leading-snug ${p ? '' : 'opacity-45'}`}>
+                  <span className="font-medium">{i + 1}. {s.nom}</span>
+                  {p ? <span className="block font-poesie text-[17px]">« {p} »</span> : <span className="block text-xs">à venir</span>}
+                </li>
+              )
+            })}
+          </ol>
+          <p className="text-[11px] opacity-60">{v('Gardées sur ce téléphone. Rien ne se perd si tu quittes l’écran.', 'Gardées sur ce téléphone. Rien ne se perd si vous quittez l’écran.')}</p>
+          {prochaine === null && !fiche && (
+            <button className="btn-primary w-full" onClick={() => nav('/phrases/fiche', { state: { fiche: ficheDepuis(brouillon) } })}>
+              {v('Voir et enregistrer ma fiche', 'Voir et enregistrer ma fiche')}
+            </button>
+          )}
+        </section>
+      )}
+
       <div className="space-y-3">
-        {bulles.length === 0 && !arret && (
+        {debut && gardees === 0 && !brouillon.enCours && (
           <div className="card space-y-3">
-            <p className="leading-relaxed">{v('Installe-toi tranquillement, avec ton carnet si tu l’as. L’accompagnant va te poser une question à la fois. Prends ton temps pour répondre.',
-              'Installez-vous tranquillement, avec votre carnet si vous l’avez. L’accompagnant va vous poser une question à la fois. Prenez votre temps pour répondre.')}</p>
+            <p className="leading-relaxed">{v('Installe-toi tranquillement, avec ton carnet si tu l’as. L’accompagnant va te poser une question à la fois. Prends ton temps pour répondre : chaque phrase que tu gardes est conservée.',
+              'Installez-vous tranquillement, avec votre carnet si vous l’avez. L’accompagnant va vous poser une question à la fois. Prenez votre temps pour répondre : chaque phrase que vous gardez est conservée.')}</p>
             <button className="btn-primary w-full" disabled={busy} onClick={() => envoyer('Bonjour, je voudrais préparer mes cinq phrases de méditation.')}>Commencer</button>
           </div>
         )}
+        {debut && (gardees > 0 || brouillon.enCours) && prochaine !== null && (
+          <div className="card space-y-3">
+            <p className="font-poesie text-2xl">{v('Tu reprends là où tu t’étais arrêté·e', 'Vous reprenez là où vous vous étiez arrêté·e')}</p>
+            <p className="text-sm leading-relaxed opacity-80">
+              {gardees > 0
+                ? v(`Tu as déjà gardé ${gardees} phrase${gardees > 1 ? 's' : ''} sur 5. L’accompagnant reprend à l’étape ${prochaine}.`, `Vous avez déjà gardé ${gardees} phrase${gardees > 1 ? 's' : ''} sur 5. L’accompagnant reprend à l’étape ${prochaine}.`)
+                : v('La phrase à laquelle tu réfléchissais t’attend.', 'La phrase à laquelle vous réfléchissiez vous attend.')}
+            </p>
+            <button className="btn-primary w-full" disabled={busy} onClick={reprendre}>Reprendre à l’étape {prochaine}</button>
+            <button className="block w-full text-center text-xs underline opacity-70" disabled={busy} onClick={toutRecommencer}>Tout recommencer</button>
+          </div>
+        )}
+
         {bulles.map((b, i) => (
           <div key={i} className={b.role === 'membre' ? 'ml-10 rounded-3xl rounded-br-md bg-eau-600 px-4 py-3 text-white' : 'mr-6 space-y-3'}>
             {b.role === 'accompagnant'
@@ -160,16 +307,18 @@ export default function Phrases() {
                   <p className="whitespace-pre-line rounded-3xl rounded-bl-md bg-white/90 px-4 py-3 leading-relaxed dark:bg-nuit-900">
                     {b.texte || (busy && i === bulles.length - 1 ? <span className="opacity-50">…</span> : null)}
                   </p>
-                  {b.formulations && i === bulles.length - 1 && !arret && (
+                  {b.formulations && i === bulles.length - 1 && !arret && !enregistree && (
                     <div className="space-y-2">
                       {b.formulations.map((f, j) => (
-                        <button key={j} disabled={busy} onClick={() => setSaisie(f)}
-                          className="block w-full rounded-2xl border border-or-500/70 bg-or-100/50 px-4 py-3 text-left text-[15px] leading-snug dark:bg-nuit-800">
+                        <button key={j} disabled={busy} onClick={() => choisir({ etape: b.etape ?? etape, texte: f })}
+                          className={`block w-full rounded-2xl border px-4 py-3 text-left text-[15px] leading-snug dark:bg-nuit-800 ${
+                            choix?.texte === f ? 'border-or-500 bg-or-100 ring-2 ring-or-500/60' : 'border-or-500/70 bg-or-100/50'}`}>
                           « {f} »
                         </button>
                       ))}
-                      <p className="text-xs opacity-65">{v('Touche une proposition pour la reprendre, modifie-la si tu veux, puis envoie. Ou écris la tienne.',
-                        'Touchez une proposition pour la reprendre, modifiez-la si vous voulez, puis envoyez. Ou écrivez la vôtre.')}</p>
+                      <button disabled={busy} onClick={() => choisir({ etape: b.etape ?? etape, texte: '' })} className="text-xs underline opacity-70">
+                        {v('Écrire ma phrase moi-même', 'Écrire ma phrase moi-même')}
+                      </button>
                     </div>
                   )}
                 </>
@@ -177,10 +326,41 @@ export default function Phrases() {
               : <p className="whitespace-pre-line leading-relaxed">{b.texte}</p>}
           </div>
         ))}
-        {fiche && (
+
+        {/* La phrase choisie reste là tant que le membre ne l'a pas gardée */}
+        {choix && !arret && !enregistree && (
+          <div ref={choixRef} className="card space-y-3 ring-2 ring-or-500/70">
+            <p className="eyebrow">{v('Ta phrase', 'Votre phrase')} · étape {choix.etape} · {ETAPES[choix.etape - 1]?.nom}</p>
+            <textarea className="input min-h-[6rem] !text-[16px] leading-snug" value={choix.texte} maxLength={600}
+              placeholder={v('Écris ta phrase, avec tes mots…', 'Écrivez votre phrase, avec vos mots…')}
+              onChange={(e) => modifierChoix(e.target.value)} />
+            <p className="text-xs leading-relaxed opacity-70">
+              {v('Prends ton temps. Relis-la, dis-la à voix haute, sens si elle te ressemble, ajuste-la si besoin. Elle reste ici tant que tu ne l’as pas gardée.',
+                'Prenez votre temps. Relisez-la, dites-la à voix haute, sentez si elle vous ressemble, ajustez-la si besoin. Elle reste ici tant que vous ne l’avez pas gardée.')}
+            </p>
+            <button className="btn-primary w-full" disabled={busy || !choix.texte.trim()} onClick={garder}>Je garde cette phrase</button>
+            <div className="flex justify-between gap-3 text-xs">
+              <button className="underline opacity-70" disabled={busy}
+                onClick={() => { setSaisie(`J’aimerais retravailler cette phrase : « ${choix.texte.trim()} »`); fermerChoix() }}>
+                {v('La retravailler avec l’accompagnant', 'La retravailler avec l’accompagnant')}
+              </button>
+              <button className="underline opacity-70" disabled={busy} onClick={fermerChoix}>Fermer</button>
+            </div>
+          </div>
+        )}
+
+        {enregistree && (
+          <div className="card space-y-3 ring-2 ring-or-500/70">
+            <p className="font-poesie text-2xl">✓ {v('Ta fiche est enregistrée', 'Votre fiche est enregistrée')}</p>
+            <p className="text-sm leading-relaxed opacity-80">{v('Tes cinq phrases sont gardées dans ton compte. Tu peux les relire et les modifier à tout moment.', 'Vos cinq phrases sont gardées dans votre compte. Vous pouvez les relire et les modifier à tout moment.')}</p>
+            <Link to="/phrases/meditation" className="btn-primary block w-full text-center">☾ {v('Méditer avec mes phrases', 'Méditer avec mes phrases')}</Link>
+            <Link to="/phrases/fiche" className="btn-soft block w-full text-center">{v('Voir ma fiche', 'Voir ma fiche')}</Link>
+          </div>
+        )}
+        {fiche && !enregistree && (
           <div className="card space-y-3 ring-2 ring-or-500/70">
             <p className="font-poesie text-2xl">{v('Ta fiche est prête', 'Votre fiche est prête')}</p>
-            <p className="text-sm opacity-80">{v('Rien n’est encore enregistré. Relis tes phrases, ajuste-les si besoin, puis enregistre ta fiche.', 'Rien n’est encore enregistré. Relisez vos phrases, ajustez-les si besoin, puis enregistrez votre fiche.')}</p>
+            <p className="text-sm opacity-80">{v('Relis tes phrases, complète ce qui manque, puis enregistre ta fiche.', 'Relisez vos phrases, complétez ce qui manque, puis enregistrez votre fiche.')}</p>
             <button className="btn-primary w-full" onClick={() => nav('/phrases/fiche', { state: { fiche } })}>{v('Voir et enregistrer ma fiche', 'Voir et enregistrer ma fiche')}</button>
           </div>
         )}
@@ -189,7 +369,7 @@ export default function Phrases() {
 
       <ErrorText>{error}</ErrorText>
 
-      {bulles.length > 0 && !arret && !fiche && (
+      {bulles.length > 0 && !arret && !fiche && !enregistree && !choix && (
         <form className="sticky bottom-20 space-y-2 rounded-3xl bg-white/95 p-3 shadow-lg dark:bg-nuit-900" onSubmit={(e) => { e.preventDefault(); void envoyer(saisie) }}>
           <textarea className="input min-h-[4.5rem] !text-[15px]" value={saisie} onChange={(e) => setSaisie(e.target.value)} maxLength={1500}
             placeholder={v('Écris ta réponse…', 'Écrivez votre réponse…')} disabled={busy} />

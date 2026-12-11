@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
-import { chargerFiche, enregistrerFiche, ETAPES, FICHE_VIDE, supprimerFiche, type Fiche } from '../lib/phrases'
+import { chargerFiche, effacerBrouillon, enregistrerFiche, ETAPES, FICHE_VIDE, supprimerFiche, type Fiche } from '../lib/phrases'
 import { ErrorText, Page, Spinner } from '../components/ui'
 
 /** Ma fiche : l'émotion, ses états d'esprit et les cinq phrases, modifiables à la main */
@@ -49,6 +49,7 @@ export default function PhrasesFiche() {
     setBusy(true); setError(''); setMessage('')
     try {
       await enregistrerFiche(session.user.id, fiche)
+      effacerBrouillon(session.user.id)
       setEnregistree(true)
       setMessage(v('✓ Ta fiche est enregistrée.', '✓ Votre fiche est enregistrée.'))
       nav('/phrases/fiche', { replace: true, state: null })
@@ -64,7 +65,7 @@ export default function PhrasesFiche() {
     <Page back="/meditation" eyebrow="Semaine 2 · mes phrases de méditation" title="Ma fiche">
       {proposee && !enregistree && (
         <p className="rounded-2xl bg-or-100/60 px-4 py-3 text-sm text-eau-900 dark:bg-nuit-800 dark:text-or-100">
-          {v('Rien n’est encore enregistré : relis, ajuste si besoin, puis appuie sur « Enregistrer ma fiche ».', 'Rien n’est encore enregistré : relisez, ajustez si besoin, puis appuyez sur « Enregistrer ma fiche ».')}
+          {v('Ta fiche n’est pas encore dans ton compte : relis, complète ce qui manque, puis appuie sur « Enregistrer ma fiche ».', 'Votre fiche n’est pas encore dans votre compte : relisez, complétez ce qui manque, puis appuyez sur « Enregistrer ma fiche ».')}
         </p>
       )}
 
