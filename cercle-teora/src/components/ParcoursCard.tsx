@@ -128,6 +128,7 @@ export function ParcoursCard({ parcours, sansRappels }: { parcours: Parcours; sa
               ? v('Les 7 jours de l’étape 2 commencent demain. Tu peux dès maintenant préparer tes phrases de méditation.', 'Les 7 jours de l’étape 2 commencent demain. Vous pouvez dès maintenant préparer vos phrases de méditation.')
               : `L’étape ${e.etape} s’ouvre demain.`}</p>
             {e.etape === 2 && <Link to="/phrases" className="btn-primary block w-full text-center">Préparer mes phrases</Link>}
+            <Link to={`/meditation/etape/${e.etape - 1}`} className="btn-soft block w-full text-center">Pratiquer à nouveau l’étape {e.etape - 1}</Link>
           </>
         )}
 
@@ -144,6 +145,7 @@ export function ParcoursCard({ parcours, sansRappels }: { parcours: Parcours; sa
           <>
             <p className="font-poesie text-2xl">Étape {e.etape - 1} terminée ✓</p>
             <p className="text-sm opacity-80">La suite du parcours arrive bientôt. {v('Tu seras', 'Vous serez')} prévenu·e dès qu’elle sera ouverte.</p>
+            <Link to={`/meditation/etape/${e.etape - 1}`} className="btn-soft block w-full text-center">Pratiquer à nouveau l’étape {e.etape - 1}</Link>
           </>
         )}
         <ErrorText>{error}</ErrorText>
