@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { JourManque, ParcoursCard, RappelsMeditation, SeptJours } from '../components/ParcoursCard'
+import { PhrasesCarte } from '../components/PhrasesCarte'
 import { Page, Spinner, ErrorText } from '../components/ui'
 import { JOURS_PAR_ETAPE, titreCourt, useParcours } from '../lib/parcours'
 
@@ -63,6 +64,8 @@ export default function Meditation() {
       ) : (
         <ParcoursCard parcours={parcours} />
       )}
+
+      {e.phase !== 'indisponible' && e.etape >= 2 && <PhrasesCarte etape2={e.phase === 'en_cours' && e.etape === 2} />}
 
       {e.phase !== 'indisponible' && (
         <section>

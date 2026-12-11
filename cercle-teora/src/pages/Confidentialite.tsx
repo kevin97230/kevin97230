@@ -4,7 +4,7 @@ import { APP_NAME, CENTRE_NAME, RETENTION_YEARS } from '../config'
 
 const CONTACT = 'infocentreteora@gmail.com'
 const ADRESSE = 'Sainte-Marie, Martinique'
-const MAJ = '4 décembre 2026'
+const MAJ = '11 décembre 2026'
 
 function Section({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -48,6 +48,7 @@ export default function Confidentialite() {
             <li><strong>Ta pratique</strong> : les jours où tu as pratiqué, les audios écoutés.</li>
             <li><strong>Ta présence</strong> : si tu es dans l’application en ce moment, et le temps que tu y passes chaque jour (compté seulement quand elle est ouverte à l’écran).</li>
             <li><strong>Ton parcours de méditation</strong> : l’étape où tu en es, les jours où ta méditation a été faite (écoute jusqu’au bout), et tes choix après un jour manqué.</li>
+            <li><strong>Tes phrases de méditation</strong> (semaine 2, facultatif) : l’émotion choisie, ses états d’esprit et tes cinq phrases, une fois que tu as enregistré ta fiche. Visible par toi seul·e, pas même par TEORA. La conversation avec l’accompagnant n’est <strong>jamais enregistrée</strong> : elle disparaît quand tu quittes l’écran.</li>
             <li><strong>Le cercle</strong> : les témoignages et commentaires que tu choisis de publier.</li>
             <li><strong>Tes appareils</strong> : deux au maximum, avec un nom (« téléphone », « ordinateur ») et la date de dernière utilisation, pour protéger ton compte.</li>
             <li><strong>Les notifications</strong> (si tu les acceptes) : une adresse technique d’envoi fournie par ton navigateur.</li>
@@ -83,7 +84,7 @@ export default function Confidentialite() {
             <li><strong>Supabase</strong> — base de données, fichiers audio et connexion. Données hébergées <strong>en France (Paris)</strong>.</li>
             <li><strong>Vercel</strong> (États-Unis) — sert les pages de l’application. Ne stocke pas les données du cercle ; voit seulement les journaux techniques de connexion.</li>
             <li><strong>Render</strong> — calcul des thèmes astrologiques, hébergé <strong>en Allemagne (Francfort)</strong>. Reçoit date, heure et lieu de naissance le temps du calcul, sans nom ni email, et ne les enregistre pas.</li>
-            <li><strong>Anthropic</strong> (États-Unis) — l’assistant Claude aide à rédiger les messages du ciel du jour. Il ne reçoit <strong>que des positions d’astres</strong> : jamais ton nom, ton email, ta date de naissance ni ce que tu écris dans l’application.</li>
+            <li><strong>Anthropic</strong> (États-Unis) — l’assistant Claude aide à rédiger les messages du ciel du jour. Pour cela, il ne reçoit <strong>que des positions d’astres</strong> : jamais ton nom, ton email ni ta date de naissance. Seule exception, si tu l’utilises : pendant la semaine 2, l’accompagnant « Mes phrases de méditation » reçoit les messages que tu lui écris, sans ton nom ni ton email, pour t’aider à formuler tes phrases. Ces échanges ne servent pas à entraîner ses modèles.</li>
             <li><strong>Google</strong> (Gmail) — envoi des emails d’invitation et des liens de connexion. Reçoit ton adresse email.</li>
             <li><strong>Les services de notification</strong> de ton navigateur (Google, Apple ou Mozilla) — acheminent les rappels si tu les as acceptés ; leur contenu est chiffré.</li>
           </ul>

@@ -18,6 +18,10 @@ import Ecoute from './pages/Ecoute'
 import Cercle from './pages/Cercle'
 import Pratique from './pages/Pratique'
 import Meditation from './pages/Meditation'
+import Phrases from './pages/Phrases'
+import PhrasesFiche from './pages/PhrasesFiche'
+import PhrasesMeditation from './pages/PhrasesMeditation'
+import GuideAccompagnant from './pages/guide/GuideAccompagnant'
 import Lexique from './pages/Lexique'
 import Moi from './pages/Moi'
 import Journal from './pages/Journal'
@@ -108,6 +112,9 @@ export default function App() {
         <Route path="/cercle" element={<Cercle />} />
         <Route path="/pratique" element={<Pratique />} />
         <Route path="/meditation" element={<Meditation />} />
+        <Route path="/phrases" element={<Phrases />} />
+        <Route path="/phrases/fiche" element={<PhrasesFiche />} />
+        <Route path="/phrases/meditation" element={<PhrasesMeditation />} />
         <Route path="/lexique" element={<Lexique />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/methode" element={<Methode />} />
@@ -128,6 +135,7 @@ export default function App() {
         <Route path="/guide/cercle" element={<GuideCercle />} />
         <Route path="/guide/cours" element={<GuideCours />} />
         <Route path="/guide/presence" element={<GuidePresence />} />
+        <Route path="/guide/accompagnant" element={<GuideAccompagnant />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
