@@ -18,6 +18,7 @@ import Ecoute from './pages/Ecoute'
 import Cercle from './pages/Cercle'
 import Pratique from './pages/Pratique'
 import Meditation from './pages/Meditation'
+import EtapePratique from './pages/EtapePratique'
 import Phrases from './pages/Phrases'
 import PhrasesFiche from './pages/PhrasesFiche'
 import PhrasesMeditation from './pages/PhrasesMeditation'
@@ -112,6 +113,7 @@ export default function App() {
         <Route path="/cercle" element={<Cercle />} />
         <Route path="/pratique" element={<Pratique />} />
         <Route path="/meditation" element={<Meditation />} />
+        <Route path="/meditation/etape/:numero" element={<EtapePratique />} />
         <Route path="/phrases" element={<Phrases />} />
         <Route path="/phrases/fiche" element={<PhrasesFiche />} />
         <Route path="/phrases/meditation" element={<PhrasesMeditation />} />

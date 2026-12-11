@@ -129,6 +129,6 @@ export function useParcours(userId: string | undefined) {
     return data as { valide: boolean; faits?: number; etape_terminee?: boolean }
   }, [load])
 
-  return { loaded, row, jours, etat, reload: load, commencer: () => call('parcours_commencer'),
+  return { loaded, row, jours, meditations, etat, reload: load, commencer: () => call('parcours_commencer'),
     recommencer: () => call('parcours_recommencer'), poursuivre: () => call('parcours_poursuivre'), valider }
 }

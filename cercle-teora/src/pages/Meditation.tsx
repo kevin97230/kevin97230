@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { AudioPlayer } from '../components/AudioPlayer'
 import { JourManque, ParcoursCard, RappelsMeditation, SeptJours } from '../components/ParcoursCard'
@@ -71,20 +72,34 @@ export default function Meditation() {
         <section>
           <p className="eyebrow mb-3">Les étapes</p>
           <ol className="space-y-2">
-            {e.etapes.map((s) => (
-              <li key={s.numero} className={`card flex items-center gap-3 !p-4 ${s.statut === 'a_venir' ? 'opacity-60' : ''}`}>
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm ${
-                  s.statut === 'faite' ? 'border-or-500 bg-or-500 text-eau-950' : s.statut === 'en_cours' ? 'border-or-500 text-or-700 dark:text-or-300' : 'border-eau-300/60'}`}>
-                  {s.statut === 'faite' ? '✓' : s.statut === 'a_venir' ? '🔒︎' : s.numero}
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-poesie text-lg leading-tight">Étape {s.numero}{s.titre ? ` · ${titreCourt(s.titre) || s.titre}` : ''}</span>
-                  <span className="block text-[11px] opacity-65">
-                    {s.statut === 'faite' ? 'Terminée' : s.statut === 'en_cours' ? `En cours · ${e.faits} jour${e.faits > 1 ? 's' : ''} sur ${JOURS_PAR_ETAPE}` : s.titre ? `${JOURS_PAR_ETAPE} jours` : 'Bientôt'}
+            {e.etapes.map((s) => {
+              const contenu = (
+                <>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm ${
+                    s.statut === 'faite' ? 'border-or-500 bg-or-500 text-eau-950' : s.statut === 'en_cours' ? 'border-or-500 text-or-700 dark:text-or-300' : 'border-eau-300/60'}`}>
+                    {s.statut === 'faite' ? '✓' : s.statut === 'a_venir' ? '🔒︎' : s.numero}
                   </span>
-                </span>
-              </li>
-            ))}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-poesie text-lg leading-tight">Étape {s.numero}{s.titre ? ` · ${titreCourt(s.titre) || s.titre}` : ''}</span>
+                    <span className="block text-[11px] opacity-65">
+                      {s.statut === 'faite' ? 'Terminée' : s.statut === 'en_cours' ? `En cours · ${e.faits} jour${e.faits > 1 ? 's' : ''} sur ${JOURS_PAR_ETAPE}` : s.titre ? `${JOURS_PAR_ETAPE} jours` : 'Bientôt'}
+                    </span>
+                    {s.statut === 'faite' && (
+                      <span className="mt-0.5 block text-xs font-medium text-or-700 dark:text-or-300">Pratiquer à nouveau ›</span>
+                    )}
+                  </span>
+                </>
+              )
+              const classes = `card flex items-center gap-3 !p-4 ${s.statut === 'a_venir' ? 'opacity-60' : ''}`
+              return (
+                <li key={s.numero}>
+                  {/* Une étape terminée reste ouverte : le membre peut y revenir pratiquer quand il le souhaite */}
+                  {s.statut === 'faite'
+                    ? <Link to={`/meditation/etape/${s.numero}`} className={classes}>{contenu}</Link>
+                    : <div className={classes}>{contenu}</div>}
+                </li>
+              )
+            })}
           </ol>
         </section>
       )}
