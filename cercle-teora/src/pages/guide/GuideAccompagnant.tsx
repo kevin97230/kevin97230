@@ -31,7 +31,7 @@ export default function GuideAccompagnant() {
   return (
     <Page back="/guide" eyebrow="Semaine 2 · mes phrases de méditation" title="L’accompagnant">
       <section className="card space-y-2 text-sm leading-relaxed">
-        <p>L’accompagnant (Claude) est ouvert à chaque membre <strong>uniquement pendant l’étape 2</strong> du parcours, dans la limite de 20 messages par jour. Toi, tu peux toujours l’essayer depuis la vue membre.</p>
+        <p>L’accompagnant (Claude) s’ouvre pour chaque membre <strong>dès la fin de l’étape 1</strong> et se referme à la fin de l’étape 2, dans la limite de 20 messages par jour. Toi, tu peux toujours l’essayer depuis la vue membre.</p>
         <p>Les conversations ne sont jamais enregistrées, et les fiches des membres ne sont visibles que par eux.</p>
         <p className="opacity-75">L’appli ajoute d’elle-même au prompt : le tutoiement ou le vouvoiement choisi par le membre, et l’usage des boutons de formulations et de la fiche.</p>
         {aujourdhui && <p className="opacity-75">Aujourd’hui : {aujourdhui.messages} message(s) de {aujourdhui.membres} membre(s).</p>}

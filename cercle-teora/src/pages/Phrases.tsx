@@ -48,7 +48,7 @@ export default function Phrases() {
     return (
       <Page back="/meditation" eyebrow="Semaine 2" title="Mes phrases de méditation">
         <div className="card space-y-3">
-          <p className="leading-relaxed">L’accompagnant est ouvert uniquement pendant l’étape 2 du parcours de méditation.</p>
+          <p className="leading-relaxed">L’accompagnant s’ouvre quand l’étape 1 du parcours est terminée, et reste ouvert pendant toute l’étape 2.</p>
           {aUneFiche && <Link to="/phrases/fiche" className="btn-primary block text-center">{v('Voir ma fiche', 'Voir ma fiche')}</Link>}
         </div>
       </Page>
