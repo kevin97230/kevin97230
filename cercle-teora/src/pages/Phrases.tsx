@@ -11,7 +11,8 @@ import { EncartUrgence } from '../components/EncartUrgence'
 import { ErrorText, Page, Spinner } from '../components/ui'
 
 type Bulle = { role: 'membre' | 'accompagnant'; texte: string; formulations?: string[]; etape?: number }
-type Choix = { etape: number; texte: string }
+/** Phrase sélectionnée parmi les propositions, ou ouverte dans l'éditeur (edition) */
+type Choix = { etape: number; texte: string; edition?: boolean }
 
 const CLE_ARRET = 'teora-phrases-arret'
 
@@ -182,14 +183,14 @@ export default function Phrases() {
   /** Le membre choisit une proposition (ou écrit la sienne) : elle reste affichée, il prend son temps */
   const choisir = (c: Choix) => {
     setChoix(c)
-    majBrouillon({ ...brouillonRef.current, enCours: c })
-    setTimeout(() => choixRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+    majBrouillon({ ...brouillonRef.current, enCours: { etape: c.etape, texte: c.texte } })
+    if (c.edition) setTimeout(() => choixRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
   }
   const modifierChoix = (texte: string) => {
     if (!choix) return
     const c = { ...choix, texte }
     setChoix(c)
-    majBrouillon({ ...brouillonRef.current, enCours: c })
+    majBrouillon({ ...brouillonRef.current, enCours: { etape: c.etape, texte: c.texte } })
   }
   const fermerChoix = () => {
     setChoix(null)
@@ -218,7 +219,7 @@ export default function Phrases() {
   const reprendre = () => {
     const deja = ETAPES.filter((s) => brouillon.phrases[s.cle]?.trim())
       .map((s) => `- ${s.nom} : « ${brouillon.phrases[s.cle]!.trim()} »`).join('\n')
-    if (brouillon.enCours) setChoix(brouillon.enCours)
+    if (brouillon.enCours) setChoix({ ...brouillon.enCours, edition: true })
     if (prochaine) {
       setEtape(prochaine)
       void envoyer(`Bonjour, je reprends la préparation de mes phrases. J’ai déjà gardé :\n${deja}\nReprenons à l’étape ${prochaine} (${ETAPES[prochaine - 1].nom}).`)
@@ -307,16 +308,31 @@ export default function Phrases() {
                   <p className="whitespace-pre-line rounded-3xl rounded-bl-md bg-white/90 px-4 py-3 leading-relaxed dark:bg-nuit-900">
                     {b.texte || (busy && i === bulles.length - 1 ? <span className="opacity-50">…</span> : null)}
                   </p>
-                  {b.formulations && i === bulles.length - 1 && !arret && !enregistree && (
-                    <div className="space-y-2">
-                      {b.formulations.map((f, j) => (
-                        <button key={j} disabled={busy} onClick={() => choisir({ etape: b.etape ?? etape, texte: f })}
-                          className={`block w-full rounded-2xl border px-4 py-3 text-left text-[15px] leading-snug dark:bg-nuit-800 ${
-                            choix?.texte === f ? 'border-or-500 bg-or-100 ring-2 ring-or-500/60' : 'border-or-500/70 bg-or-100/50'}`}>
-                          « {f} »
-                        </button>
-                      ))}
-                      <button disabled={busy} onClick={() => choisir({ etape: b.etape ?? etape, texte: '' })} className="text-xs underline opacity-70">
+                  {b.formulations && i === bulles.length - 1 && !arret && !enregistree && !choix?.edition && (
+                    <div className="space-y-2" role="radiogroup" aria-label="Propositions de phrase">
+                      {b.formulations.map((f, j) => {
+                        const choisie = choix?.texte === f
+                        return (
+                          <button key={j} role="radio" aria-checked={choisie} disabled={busy} onClick={() => choisir({ etape: b.etape ?? etape, texte: f })}
+                            className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left text-[15px] leading-snug dark:bg-nuit-800 ${
+                              choisie ? 'border-or-500 bg-or-100 ring-2 ring-or-500/60' : 'border-or-500/50 bg-or-100/40'}`}>
+                            <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${choisie ? 'border-or-500 bg-or-500' : 'border-or-500/60'}`}>
+                              {choisie && <span className="h-2 w-2 rounded-full bg-white" />}
+                            </span>
+                            <span>« {f} »</span>
+                          </button>
+                        )
+                      })}
+                      {choix && b.formulations.includes(choix.texte) ? (
+                        <>
+                          <p className="text-xs leading-relaxed opacity-70">{v('Prends ton temps : relis-la, dis-la à voix haute. Rien ne bouge tant que tu ne l’as pas gardée.', 'Prenez votre temps : relisez-la, dites-la à voix haute. Rien ne bouge tant que vous ne l’avez pas gardée.')}</p>
+                          <button className="btn-primary w-full" disabled={busy} onClick={garder}>Garder cette phrase</button>
+                          <button className="text-xs underline opacity-70" disabled={busy} onClick={() => choisir({ ...choix, edition: true })}>Modifier avant de la garder</button>
+                        </>
+                      ) : (
+                        <p className="text-xs opacity-65">{v('Sélectionne la phrase qui te ressemble, puis garde-la.', 'Sélectionnez la phrase qui vous ressemble, puis gardez-la.')}</p>
+                      )}
+                      <button disabled={busy} onClick={() => choisir({ etape: b.etape ?? etape, texte: '', edition: true })} className="block text-xs underline opacity-70">
                         {v('Écrire ma phrase moi-même', 'Écrire ma phrase moi-même')}
                       </button>
                     </div>
@@ -328,7 +344,7 @@ export default function Phrases() {
         ))}
 
         {/* La phrase choisie reste là tant que le membre ne l'a pas gardée */}
-        {choix && !arret && !enregistree && (
+        {choix?.edition && !arret && !enregistree && (
           <div ref={choixRef} className="card space-y-3 ring-2 ring-or-500/70">
             <p className="eyebrow">{v('Ta phrase', 'Votre phrase')} · étape {choix.etape} · {ETAPES[choix.etape - 1]?.nom}</p>
             <textarea className="input min-h-[6rem] !text-[16px] leading-snug" value={choix.texte} maxLength={600}
@@ -338,7 +354,7 @@ export default function Phrases() {
               {v('Prends ton temps. Relis-la, dis-la à voix haute, sens si elle te ressemble, ajuste-la si besoin. Elle reste ici tant que tu ne l’as pas gardée.',
                 'Prenez votre temps. Relisez-la, dites-la à voix haute, sentez si elle vous ressemble, ajustez-la si besoin. Elle reste ici tant que vous ne l’avez pas gardée.')}
             </p>
-            <button className="btn-primary w-full" disabled={busy || !choix.texte.trim()} onClick={garder}>Je garde cette phrase</button>
+            <button className="btn-primary w-full" disabled={busy || !choix.texte.trim()} onClick={garder}>Garder cette phrase</button>
             <div className="flex justify-between gap-3 text-xs">
               <button className="underline opacity-70" disabled={busy}
                 onClick={() => { setSaisie(`J’aimerais retravailler cette phrase : « ${choix.texte.trim()} »`); fermerChoix() }}>
@@ -369,8 +385,9 @@ export default function Phrases() {
 
       <ErrorText>{error}</ErrorText>
 
-      {bulles.length > 0 && !arret && !fiche && !enregistree && !choix && (
-        <form className="sticky bottom-20 space-y-2 rounded-3xl bg-white/95 p-3 shadow-lg dark:bg-nuit-900" onSubmit={(e) => { e.preventDefault(); void envoyer(saisie) }}>
+      {bulles.length > 0 && !arret && !fiche && !enregistree && !choix?.edition && (
+        <form className="sticky bottom-20 space-y-2 rounded-3xl bg-white/95 p-3 shadow-lg dark:bg-nuit-900"
+          onSubmit={(e) => { e.preventDefault(); if (choix) fermerChoix(); void envoyer(saisie) }}>
           <textarea className="input min-h-[4.5rem] !text-[15px]" value={saisie} onChange={(e) => setSaisie(e.target.value)} maxLength={1500}
             placeholder={v('Écris ta réponse…', 'Écrivez votre réponse…')} disabled={busy} />
           <div className="flex items-center gap-2">
