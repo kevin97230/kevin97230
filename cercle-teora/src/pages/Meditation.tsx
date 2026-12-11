@@ -65,7 +65,7 @@ export default function Meditation() {
         <ParcoursCard parcours={parcours} />
       )}
 
-      {e.phase !== 'indisponible' && e.etape >= 2 && <PhrasesCarte etape2={e.phase === 'en_cours' && e.etape === 2} />}
+      {e.phase !== 'indisponible' && e.etape >= 2 && <PhrasesCarte etape2={e.etape === 2 && e.phase !== 'attente'} />}
 
       {e.phase !== 'indisponible' && (
         <section>

@@ -74,3 +74,14 @@ set role authenticated;
 delete from meditation_phrases where user_id = auth.uid();
 select 'A après suppression = ' || count(*) from meditation_phrases;
 reset role;
+
+-- ===== Ouverture dès la fin de l'étape 1 (étape 2 pas encore commencée), fermée en étape 1
+update parcours set etape = 2, etape_debut = null, prochaine_des = teora_today() + 1 where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+select pg_temp.as_user('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','b0000000-0000-0000-0000-000000000001');
+set role authenticated;
+select 'B fin étape 1 (attente) ouvert = ' || phrases_accompagnant_ouvert();
+reset role;
+update parcours set etape = 1, etape_debut = teora_today(), prochaine_des = null where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+set role authenticated;
+select 'B en étape 1 ouvert = ' || phrases_accompagnant_ouvert();
+reset role;

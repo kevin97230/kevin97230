@@ -124,7 +124,10 @@ export function ParcoursCard({ parcours, sansRappels }: { parcours: Parcours; sa
         {e.phase === 'attente' && (
           <>
             <p className="font-poesie text-2xl">Étape {e.etape - 1} terminée ✓</p>
-            <p className="text-sm opacity-80">{v('Bravo pour ta régularité.', 'Bravo pour votre régularité.')} L’étape {e.etape} s’ouvre demain.</p>
+            <p className="text-sm opacity-80">{v('Bravo pour ta régularité.', 'Bravo pour votre régularité.')} {e.etape === 2
+              ? v('Les 7 jours de l’étape 2 commencent demain. Tu peux dès maintenant préparer tes phrases de méditation.', 'Les 7 jours de l’étape 2 commencent demain. Vous pouvez dès maintenant préparer vos phrases de méditation.')
+              : `L’étape ${e.etape} s’ouvre demain.`}</p>
+            {e.etape === 2 && <Link to="/phrases" className="btn-primary block w-full text-center">Préparer mes phrases</Link>}
           </>
         )}
 
