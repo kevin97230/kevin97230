@@ -48,7 +48,7 @@ export default function Confidentialite() {
             <li><strong>Ta pratique</strong> : les jours où tu as pratiqué, les audios écoutés.</li>
             <li><strong>Ta présence</strong> : si tu es dans l’application en ce moment, et le temps que tu y passes chaque jour (compté seulement quand elle est ouverte à l’écran).</li>
             <li><strong>Ton parcours de méditation</strong> : l’étape où tu en es, les jours où ta méditation a été faite (écoute jusqu’au bout), et tes choix après un jour manqué.</li>
-            <li><strong>Tes phrases de méditation</strong> (semaine 2, facultatif) : l’émotion choisie, ses états d’esprit et tes cinq phrases, une fois que tu as enregistré ta fiche. Visible par toi seul·e, pas même par TEORA. La conversation avec l’accompagnant n’est <strong>jamais enregistrée</strong> : elle disparaît quand tu quittes l’écran.</li>
+            <li><strong>Tes phrases de méditation</strong> (semaine 2, facultatif) : l’émotion choisie, ses états d’esprit et tes cinq phrases, une fois ta fiche enregistrée. Visible par toi seul·e, pas même par TEORA. Avant cela, les phrases que tu as gardées restent seulement sur ton téléphone, pour que rien ne se perde. La conversation avec l’accompagnant n’est <strong>jamais enregistrée</strong> : elle disparaît quand tu quittes l’écran.</li>
             <li><strong>Le cercle</strong> : les témoignages et commentaires que tu choisis de publier.</li>
             <li><strong>Tes appareils</strong> : deux au maximum, avec un nom (« téléphone », « ordinateur ») et la date de dernière utilisation, pour protéger ton compte.</li>
             <li><strong>Les notifications</strong> (si tu les acceptes) : une adresse technique d’envoi fournie par ton navigateur.</li>
