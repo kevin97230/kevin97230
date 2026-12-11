@@ -62,3 +62,7 @@ verify_jwt = false
 
 [functions.rappel-meditation]
 verify_jwt = false
+
+# Accompagnant « Mes phrases de méditation » (semaine 2) : membre connecté uniquement
+[functions.accompagnant-phrases]
+verify_jwt = true

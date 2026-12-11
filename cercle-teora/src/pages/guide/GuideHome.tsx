@@ -47,6 +47,7 @@ export default function GuideHome() {
         <Link to="/guide/membres" className="btn-ghost">✉︎ Inviter un membre</Link>
         <Link to="/guide/cercle" className="btn-ghost">✍︎ Publier dans le cercle</Link>
         <Link to="/guide/ciel" className="btn-ghost">☾ Ciel du jour (horoscope)</Link>
+        <Link to="/guide/accompagnant" className="btn-ghost">✎ Accompagnant des phrases (semaine 2)</Link>
         <Link to="/guide/cours" className="btn-ghost">☉ Chercher dans les cours Ki-Tuni</Link>
         <Link to="/lexique" className="btn-ghost">♁ Lexique du ciel (kikongo – français)</Link>
       </div>

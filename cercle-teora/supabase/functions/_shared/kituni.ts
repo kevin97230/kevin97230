@@ -269,3 +269,40 @@ export async function redige<T>(system: string, user: string, schema: Record<str
   const text = response.content.filter((b) => b.type === 'text').map((b) => (b as { text: string }).text).join('')
   try { return JSON.parse(text) as T } catch { throw new HttpError(502, 'Réponse de Claude illisible.') }
 }
+
+// ---------------------------------------------------------------------------
+// Conversation en streaming avec outils (accompagnant « Mes phrases de méditation »).
+// Même SDK, même modèle et même clé que redige().
+export type Bloc = { type: string; [k: string]: unknown }
+export type MessageConversation = { role: 'user' | 'assistant'; content: string | Bloc[] }
+export type OutilConversation = { name: string; description: string; strict?: boolean; input_schema: Record<string, unknown> }
+
+export async function converse(
+  system: string,
+  messages: MessageConversation[],
+  tools: OutilConversation[],
+  onText: (delta: string) => void,
+): Promise<{ content: Bloc[]; stop_reason: string | null }> {
+  if (!Deno.env.get('ANTHROPIC_API_KEY')) throw new HttpError(503, 'La clé de l’API Claude n’est pas encore enregistrée (ANTHROPIC_API_KEY).')
+  const client = new Anthropic()
+  try {
+    const stream = client.beta.messages.stream({
+      model: MODEL,
+      max_tokens: 4000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low' },
+      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+      tools: tools as never,
+      messages: messages as never,
+    })
+    stream.on('text', onText)
+    const m = await stream.finalMessage()
+    return { content: m.content as unknown as Bloc[], stop_reason: m.stop_reason }
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError) throw new HttpError(503, 'La clé de l’API Claude est refusée.')
+    if (e instanceof Anthropic.RateLimitError) throw new HttpError(503, 'Limite de l’API Claude atteinte, réessaie plus tard.')
+    if (e instanceof Anthropic.APIError) throw new HttpError(502, `API Claude : ${e.status ?? ''}`)
+    throw e
+  }
+}
